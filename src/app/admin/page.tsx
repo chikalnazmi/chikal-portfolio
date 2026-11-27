@@ -19,9 +19,13 @@ import ImageUploadField from '@/components/ImageUploadField';
 import MultiImageGalleryField from '@/components/MultiImageGalleryField';
 
 export default function AdminPortal() {
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [activeTab, setActiveTab] = useState<'hero' | 'education' | 'experience' | 'projects' | 'awards' | 'organizations' | 'skills' | 'creator' | 'socials' | 'photoguide' | 'supabase'>('hero');
   const [data, setData] = useState<PortfolioData>(DEFAULT_PORTFOLIO_DATA);
   const [activeCreatorKey, setActiveCreatorKey] = useState<string>('personal');
@@ -37,16 +41,26 @@ export default function AdminPortal() {
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
   const [toastNotification, setToastNotification] = useState<{ type: 'success' | 'warning' | 'error'; message: string; detail?: string } | null>(null);
 
-  // Secret PIN (Default: chikal2026)
-  const SECRET_PIN = 'chikal2026';
-
   const [isCloudConnected, setIsCloudConnected] = useState<boolean>(isSupabaseConfigured);
 
   useEffect(() => {
-    const authSession = sessionStorage.getItem('chikal_admin_session');
-    if (authSession === 'authenticated') {
-      setIsAuthenticated(true);
-    }
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json?.authenticated) {
+          setIsAuthenticated(true);
+          setAdminEmail(json.user?.email || null);
+        } else {
+          setIsAuthenticated(false);
+          setAdminEmail(null);
+        }
+      })
+      .catch(() => {
+        setIsAuthenticated(false);
+      })
+      .finally(() => {
+        setIsCheckingAuth(false);
+      });
 
     // Load initial local data immediately so admin is fast & responsive
     const local = getPortfolioData();
@@ -83,27 +97,54 @@ export default function AdminPortal() {
       });
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput === SECRET_PIN) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('chikal_admin_session', 'authenticated');
-      setPinError(false);
-    } else {
-      setPinError(true);
+    setAuthError(null);
+    setIsLoggingIn(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput, password: passwordInput }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.authenticated) {
+        setIsAuthenticated(true);
+        setAdminEmail(json.user?.email || emailInput);
+        setPasswordInput('');
+      } else {
+        setAuthError(json?.error || 'Email atau password tidak valid.');
+      }
+    } catch {
+      setAuthError('Gagal terhubung ke server autentikasi.');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
     setIsAuthenticated(false);
-    sessionStorage.removeItem('chikal_admin_session');
-    setPinInput('');
+    setAdminEmail(null);
+    setPasswordInput('');
   };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
       const res = await savePortfolioData(data);
+      if (res.unauthorized) {
+        setIsAuthenticated(false);
+        setAdminEmail(null);
+        setToastNotification({
+          type: 'error',
+          message: 'Sesi Admin Berakhir',
+          detail: res.error || 'Silakan login kembali untuk menyimpan perubahan.',
+        });
+        return;
+      }
       if (res.data) {
         setData(res.data);
       }
@@ -160,11 +201,21 @@ export default function AdminPortal() {
   };
 
   // --------------------------------------------------------------------------
-  // SCREEN 1: SECRET PIN LOCK (Discreet & Private - Public Can't Enter)
+  // SCREEN 1: SUPABASE AUTH LOGIN (Server-Verified HTTP-Only Session)
   // --------------------------------------------------------------------------
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-[#1E2E1B] text-[#F4F7F2] flex items-center justify-center p-4">
+        <p className="text-xs font-mono tracking-widest uppercase text-white/70">
+          Verifying Admin Session...
+        </p>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#1E2E1B] text-[F4F7F2] flex items-center justify-center p-4 selection:bg-rose-dusty selection:text-white">
+      <div className="min-h-screen bg-[#1E2E1B] text-[#F4F7F2] flex items-center justify-center p-4 selection:bg-rose-dusty selection:text-white">
         <div className="max-w-md w-full bg-[#1F191B] border-2 border-[#CAD7C5]/30 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
           <div className="absolute -top-20 -right-20 w-48 h-48 bg-rose-dark/20 rounded-full blur-3xl pointer-events-none" />
           
@@ -176,43 +227,63 @@ export default function AdminPortal() {
               Chikal Content Studio
             </h1>
             <p className="text-xs text-sage-200/80 mt-1 font-source">
-              Pusat pengelolaan teks, foto dokumentasi, dan tautan portofolio Chikal Nazmi.
+              Masuk menggunakan akun Supabase Auth administrator untuk mengelola portofolio.
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-mono text-sage-200 mb-1.5 uppercase tracking-wider">
-                Masukkan PIN Rahasia
+                Email Admin
+              </label>
+              <input
+                type="email"
+                required
+                value={emailInput}
+                onChange={(e) => {
+                  setEmailInput(e.target.value);
+                  setAuthError(null);
+                }}
+                placeholder="admin@example.com"
+                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-[#CAD7C5]/40 text-white placeholder-white/30 focus:outline-none focus:border-rose-blush text-sm shadow-inner"
+                autoFocus
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono text-sage-200 mb-1.5 uppercase tracking-wider">
+                Password
               </label>
               <input
                 type="password"
-                value={pinInput}
+                required
+                value={passwordInput}
                 onChange={(e) => {
-                  setPinInput(e.target.value);
-                  setPinError(false);
+                  setPasswordInput(e.target.value);
+                  setAuthError(null);
                 }}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-[#CAD7C5]/40 text-white placeholder-white/20 focus:outline-none focus:border-rose-blush text-center text-lg tracking-widest font-mono shadow-inner"
-                autoFocus
+                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-[#CAD7C5]/40 text-white placeholder-white/30 focus:outline-none focus:border-rose-blush text-sm shadow-inner"
               />
-              {pinError && (
-                <p className="text-rose-300 text-xs mt-2 text-center font-medium animate-shake">
-                  PIN salah. Hubungi pemilik untuk akses.
-                </p>
-              )}
             </div>
+
+            {authError && (
+              <p className="text-rose-300 text-xs text-center font-medium">
+                {authError}
+              </p>
+            )}
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark text-white font-bold text-sm tracking-wide transition-all shadow-md active:scale-98 cursor-pointer"
+              disabled={isLoggingIn}
+              className="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark disabled:opacity-60 text-white font-bold text-sm tracking-wide transition-all shadow-md active:scale-98 cursor-pointer"
             >
-              Buka Studio Edit ➔
+              {isLoggingIn ? 'Memverifikasi...' : 'Buka Studio Edit ➔'}
             </button>
           </form>
 
           <div className="mt-6 pt-6 border-t border-white/10 text-center text-xs text-white/50 flex items-center justify-between">
-            <span className="font-mono text-[11px]">PIN Bawaan: chikal2026</span>
+            <span className="font-mono text-[11px]">Supabase Auth · HTTP-Only</span>
             <Link href="/" className="hover:text-rose-blush underline">
               ← Ke Beranda
             </Link>
@@ -267,7 +338,7 @@ export default function AdminPortal() {
               </h1>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-200">
-                  ● Studio Edit
+                  ● {adminEmail || 'Studio Edit'}
                 </span>
                 {isCloudConnected ? (
                   <span className="text-[10px] text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full font-bold border border-emerald-300 flex items-center gap-1">

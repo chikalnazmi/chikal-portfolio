@@ -13,121 +13,65 @@
 
   body {
     font-family: var(--font-main);
-    background-color: #E8EFE5;
-    color: #212B1E;
+    background-color: #F8F5EF;
+    color: #24201E;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Custom Scrollbar (Silky Smooth Sage Theme - Seamless & Modern) */
+/* Custom Scrollbar (Warm Ivory & Sage) */
 ::-webkit-scrollbar {
   width: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #F8F5EF;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CAD7C5;
+  background: #A8B5A0;
   border-radius: 9999px;
-  border: 1px solid #F4F7F2;
+  border: 1px solid #F8F5EF;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94AB8B;
+  background: #873F50;
 }
 
 /* =================================================================
-   LOCAL HIGH-PERFORMANCE TYPOGRAPHY (@font-face)
+   GLOBAL TYPOGRAPHY VARIABLES (Newsreader + Manrope via next/font)
    ================================================================= */
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: normal;
-  font-weight: 400;
-  src: url('/fonts/InstrumentSerif-Regular.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  src: url('/fonts/InstrumentSerif-Italic.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Urbanist';
-  font-style: normal;
-  font-weight: 300;
-  src: url('/fonts/Urbanist-Light.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Urbanist';
-  font-style: normal;
-  font-weight: 400;
-  src: url('/fonts/Urbanist-Regular.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Urbanist';
-  font-style: normal;
-  font-weight: 500;
-  src: url('/fonts/Urbanist-Medium.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Urbanist';
-  font-style: normal;
-  font-weight: 600;
-  src: url('/fonts/Urbanist-SemiBold.ttf') format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Urbanist';
-  font-style: normal;
-  font-weight: 700;
-  src: url('/fonts/Urbanist-Bold.ttf') format('truetype');
-  font-display: swap;
-}
-
 :root {
-  --font-main: 'Urbanist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-body: 'Urbanist', system-ui, -apple-system, sans-serif;
-  --font-display: 'Urbanist', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Urbanist', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-serif-display: 'Instrument Serif', Georgia, serif;
-  --font-script: 'Instrument Serif', Georgia, serif;
+  --font-main: var(--font-manrope), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-body: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-serif-display: var(--font-newsreader), Georgia, serif;
+  --font-script: var(--font-newsreader), Georgia, serif;
 }
 
-/* Typography Styling (Urbanist & Instrument Serif matching Hilman Portfolio) */
+/* Typography Hierarchy (Newsreader Headings + Manrope Body/UI) */
 .font-editorial,
 .font-quincy,
 .font-title,
 .font-serif {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-newsreader), Georgia, serif;
   font-weight: 400;
 }
 
 .editorial-italic,
 .editorial-serif-italic {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-newsreader), Georgia, serif;
   font-style: italic;
   font-weight: 400;
 }
 
 .font-script,
 .editorial-kicker {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-newsreader), Georgia, serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -137,7 +81,7 @@
 .font-subheader,
 .font-source,
 .font-body {
-  font-family: 'Urbanist', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
 }
 
 /* =========================================================================
@@ -350,13 +294,30 @@
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
-.bg-sage-linen {
-  background-color: #F4F7F2;
+.bg-sage-linen,
+.bg-ivory-editorial {
+  background-color: #F8F5EF;
   background-image:
-    radial-gradient(at 0% 0%, rgba(202, 215, 197, 0.35) 0px, transparent 48%),
-    radial-gradient(at 100% 100%, rgba(180, 200, 175, 0.25) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(202, 215, 197, 0.30) 0px, transparent 45%),
-    radial-gradient(at 0% 100%, rgba(148, 171, 139, 0.20) 0px, transparent 48%);
+    radial-gradient(at 0% 0%, rgba(168, 181, 160, 0.14) 0px, transparent 48%),
+    radial-gradient(at 100% 100%, rgba(201, 130, 145, 0.10) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(226, 219, 208, 0.35) 0px, transparent 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .hero-floral-arch,
+  .hero-floral-oval,
+  .hero-floral-bouquet,
+  .hero-floral-butterflies,
+  .nav-floral-sway-left,
+  .nav-floral-sway-right,
+  .nav-butterfly-flutter,
+  .nav-floral-frame-pulse {
+    animation: none !important;
+  }
 }
 
 /* ========================================================================= */

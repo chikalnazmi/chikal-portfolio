@@ -1,15 +1,37 @@
 import type { Metadata } from "next";
+import { Newsreader, Manrope } from "next/font/google";
 import "./globals.css";
 
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-newsreader",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-manrope",
+});
+
 export const metadata: Metadata = {
-  title: "Chikal Nazmi Mahira | Business Development & Digital Strategist",
-  description: "Portfolio of Chikal Nazmi Mahira. Specializing in Business Strategy, Operations, Partnerships, and Creative Digital Media.",
+  title: "Chikal Nazmi Mahira | Business Information Systems, Tech & Creative Strategist",
+  description: "Portfolio of Chikal Nazmi Mahira — Business Information Systems, Software Engineering, Entrepreneurship, Digital Marketing & Creative Content, and Leadership.",
   icons: {
     icon: [
       { url: "/favicon-flower.svg", type: "image/svg+xml" },
     ],
     shortcut: "/favicon-flower.svg",
     apple: "/favicon-flower.svg",
+  },
+  openGraph: {
+    title: "Chikal Nazmi Mahira | Creative Editorial Portfolio",
+    description: "Business Information Systems, Software Engineering, Entrepreneurship, Creative Content & Leadership.",
+    type: "website",
+    locale: "id_ID",
   },
 };
 
@@ -19,17 +41,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="scroll-smooth scroll-pt-20">
+    <html
+      lang="id"
+      className={`scroll-smooth scroll-pt-24 ${newsreader.variable} ${manrope.variable}`}
+    >
       <head>
         <link rel="icon" href="/favicon-flower.svg" type="image/svg+xml" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link 
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" 
-          rel="stylesheet" 
-        />
       </head>
-      <body className="bg-sage-linen text-[#212B1E] font-sans antialiased selection:bg-rose-blush selection:text-rose-dark">
+      <body className="bg-[#F8F5EF] text-[#24201E] font-sans antialiased selection:bg-[#C98291]/25 selection:text-[#873F50]">
         {children}
       </body>
     </html>

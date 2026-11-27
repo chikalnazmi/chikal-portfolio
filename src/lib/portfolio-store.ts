@@ -45,6 +45,7 @@ export interface ProjectDoc {
   challenge: string;
   strategy: string;
   results: string[];
+  tools?: string[];
   image: string;
   extraImages: string[];
   link?: string;
@@ -295,14 +296,14 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Pencatatan Kas Harian',
         'Pemasaran Lokal',
       ],
-      image: '/3.png',
-      extraImages: ['/3.png', '/4.png', '/1.png'],
+      image: '/images/optimized/work-duasisi-main.webp',
+      extraImages: ['/images/optimized/work-duasisi-main.webp', '/images/optimized/work-duasisi-1.webp', '/images/optimized/work-duasisi-2.webp'],
       link: 'https://instagram.com/duasisi.laundry',
       linkLabel: 'Profil Bisnis Dua Sisi ↗',
       newsLink: 'https://radarmalang.jawapos.com',
       newsLinkLabel: 'Liputan Media: Mahasiswi Polinema Rintis Bisnis Mandiri Dua Sisi Laundry',
       newsPublisher: 'Radar Malang / Jawa Pos',
-      newsThumbnail: '/3.png',
+      newsThumbnail: '/images/optimized/work-duasisi-main.webp',
     },
     {
       id: 'yarnup-brand',
@@ -319,8 +320,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Katalog Produk Handmade',
         'Kemitraan Acara Kampus',
       ],
-      image: '/5.png',
-      extraImages: ['/5.png', '/6.png', '/2.png'],
+      image: '/images/optimized/work-yarnup-main.webp',
+      extraImages: ['/images/optimized/work-yarnup-main.webp', '/images/optimized/work-yarnup-1.webp', '/images/optimized/proj-yarnup-main.webp'],
       link: 'https://instagram.com/yarnup.official',
       linkLabel: 'Official Store Instagram ↗',
     },
@@ -339,8 +340,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Operasional Stan Bazar',
         'Foto Katalog & Video TikTok',
       ],
-      image: '/7.png',
-      extraImages: ['/7.png', '/8.png', '/12.png'],
+      image: '/images/optimized/work-manikarumi-main.webp',
+      extraImages: ['/images/optimized/work-manikarumi-main.webp', '/images/optimized/work-manikarumi-1.webp', '/images/optimized/work-manikarumi-2.webp'],
       link: 'https://instagram.com/manikarumi.id',
       linkLabel: 'Galeri Booth Manikarumi ↗',
     },
@@ -359,8 +360,9 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Deteksi Berita Koran',
         'Pengujian Fitur Aplikasi',
       ],
-      image: '/9.png',
-      extraImages: ['/9.png', '/10.png', '/14.png'],
+      tools: ['Laravel 10', 'PHP 8.2', 'MySQL', 'Python 3.10', 'YOLO / RT-DETR', 'OpenCV', 'Tailwind CSS', 'REST API'],
+      image: '/images/optimized/work-digivla-main.webp',
+      extraImages: ['/images/optimized/work-digivla-main.webp', '/images/optimized/work-digivla-1.webp', '/images/optimized/proj-digivla-3.webp'],
       link: 'https://digivla.id',
       linkLabel: 'Portal Digivla Intelligence ↗',
     },
@@ -381,8 +383,9 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Relational Database Schema',
         'Realtime Analytics & Feedback',
       ],
-      image: '/15.png',
-      extraImages: ['/15.png', '/16.png', '/13.png'],
+      tools: ['PostgreSQL', 'Laravel', 'Prisma ORM', 'Bootstrap 5', 'Chart.js', 'Figma'],
+      image: '/images/optimized/proj-surveyku-main.webp',
+      extraImages: ['/images/optimized/proj-surveyku-main.webp', '/images/optimized/proj-surveyku-1.webp', '/images/optimized/proj-surveyku-2.webp', '/images/optimized/proj-surveyku-3.webp'],
       link: 'https://polinema.ac.id',
       linkLabel: 'Detail Riset SurveyKu ↗',
     },
@@ -401,8 +404,9 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Data Extraction Accuracy',
         'Dokumentasi Pengujian Sistem',
       ],
-      image: '/9.png',
-      extraImages: ['/9.png', '/10.png', '/14.png'],
+      tools: ['Python', 'Regex', 'Image Processing'],
+      image: '/images/optimized/proj-netra-main.webp',
+      extraImages: ['/images/optimized/proj-netra-main.webp', '/images/optimized/proj-netra-1.webp', '/images/optimized/proj-netra-2.webp', '/images/optimized/proj-netra-3.webp', '/images/optimized/proj-netra-4.webp', '/images/optimized/proj-digivla-main.webp', '/images/optimized/proj-digivla-1.webp'],
       link: 'https://polinema.ac.id',
       linkLabel: 'Dokumentasi Riset TI ↗',
     },
@@ -421,8 +425,9 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Verifikasi Sertifikat Digital',
         'Pengujian Fungsionalitas',
       ],
-      image: '/11.png',
-      extraImages: ['/11.png', '/12.png', '/16.png'],
+      tools: ['React.js', 'React Native', 'Tailwind CSS', 'Figma', 'Axios', 'RESTful API'],
+      image: '/images/optimized/proj-jti-main.webp',
+      extraImages: ['/images/optimized/proj-jti-main.webp', '/images/optimized/proj-jti-1.webp', '/images/optimized/proj-jti-2.webp', '/images/optimized/proj-jti-3.webp'],
       link: 'https://polinema.ac.id',
       linkLabel: 'Portal Akademik JTI ↗',
     },
@@ -441,8 +446,9 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Automated Cash Reconciliation',
         'Visual Chart Summary',
       ],
-      image: '/14.png',
-      extraImages: ['/14.png', '/15.png', '/17.png'],
+      tools: ['Microsoft Power BI', 'Google Looker Studio', 'Microsoft Excel', 'SQL', 'Power Query & DAX'],
+      image: '/images/optimized/proj-sales-main.webp',
+      extraImages: ['/images/optimized/proj-sales-main.webp', '/images/optimized/proj-sales-1.webp'],
       link: 'https://polinema.ac.id',
       linkLabel: 'Laporan Pemodelan Bisnis ↗',
     },
@@ -461,8 +467,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Market Penetration Strategy',
         'Financial Projections (3Y)',
       ],
-      image: '/12.png',
-      extraImages: ['/12.png', '/13.png', '/11.png'],
+      image: '/images/optimized/award-edutalk-idea.webp',
+      extraImages: ['/images/optimized/award-edutalk-idea.webp', '/images/optimized/award-edutalk-team.webp', '/images/optimized/award-bc-cert.webp'],
       link: 'https://unisma.ac.id',
       linkLabel: 'Proposal Inovasi Bisnis ↗',
     },
@@ -481,8 +487,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         'Short-Form Video Production',
         'Organic Reach & Engagement Surge',
       ],
-      image: '/17.png',
-      extraImages: ['/17.png', '/1.png', '/2.png'],
+      image: '/images/optimized/proj-yarnup-main.webp',
+      extraImages: ['/images/optimized/proj-yarnup-main.webp', '/images/optimized/proj-yarnup-1.webp', '/images/optimized/proj-yarnup-2.webp', '/images/optimized/proj-yarnup-3.webp', '/images/optimized/proj-sosmed-main.webp', '/images/optimized/proj-sosmed-1.webp', '/images/optimized/proj-video-main.webp'],
       link: 'https://instagram.com/chikalnazmi',
       linkLabel: 'Lihat Portfolio Konten ↗',
     },
@@ -496,8 +502,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       organizer: 'Fakultas Ekonomi dan Bisnis, Universitas Islam Malang',
       scope: 'Tingkat Nasional',
       desc: 'Juara 1 dalam perancangan ide dan rencana bisnis mahasiswa tingkat nasional.',
-      certImg: '/11.png',
-      eventImg: '/12.png',
+      certImg: '/images/optimized/award-edutalk-1st.webp',
+      eventImg: '/images/optimized/award-edutalk-stage1.webp',
       link: 'https://unisma.ac.id',
       linkLabel: 'Liputan Berita Unisma ↗',
     },
@@ -509,8 +515,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       organizer: 'Universitas Negeri Padang',
       scope: 'Tingkat Nasional',
       desc: 'Masuk jajaran 5 proposal bisnis terpilih pada kompetisi tingkat nasional.',
-      certImg: '/13.png',
-      eventImg: '/14.png',
+      certImg: '/images/optimized/award-edutalk-gold.webp',
+      eventImg: '/images/optimized/award-edutalk-stage2.webp',
       link: 'https://unp.ac.id',
       linkLabel: 'Warta Kompetisi UNP ↗',
     },
@@ -522,8 +528,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       organizer: 'Politeknik Negeri Malang',
       scope: 'Tingkat Institusi',
       desc: 'Meraih Juara 1 dalam kompetisi business plan mahasiswa tingkat kampus.',
-      certImg: '/15.png',
-      eventImg: '/16.png',
+      certImg: '/images/optimized/award-bc-cert.webp',
+      eventImg: '/images/optimized/award-bc-zoom.webp',
       link: 'https://polinema.ac.id',
       linkLabel: 'Pengumuman Resmi Polinema ↗',
     },
@@ -535,8 +541,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       organizer: 'Universitas Brawijaya',
       scope: 'Tingkat Nasional',
       desc: 'Finalis 5 besar dalam kompetisi rencana bisnis mahasiswa nasional.',
-      certImg: '/17.png',
-      eventImg: '/11.png',
+      certImg: '/images/optimized/award-edutalk-idea.webp',
+      eventImg: '/images/optimized/award-edutalk-stage3.webp',
       link: 'https://ub.ac.id',
       linkLabel: 'Rilis Berita UB ↗',
     },
@@ -548,8 +554,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       organizer: 'Fakultas Ekonomi dan Bisnis, Universitas Islam Malang',
       scope: 'Tingkat Nasional',
       desc: 'Juara 2 dalam perumusan ide dan strategi pemasaran produk.',
-      certImg: '/12.png',
-      eventImg: '/13.png',
+      certImg: '/images/optimized/award-def-cert.webp',
+      eventImg: '/images/optimized/award-def-prize.webp',
       link: 'https://unisma.ac.id',
       linkLabel: 'Arsip Berita Nasional ↗',
     },
@@ -561,8 +567,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       organizer: 'Universitas Muhammadiyah Malang',
       scope: 'Tingkat Nasional',
       desc: 'Juara 2 dalam perancangan proposal bisnis kreatif mahasiswa.',
-      certImg: '/14.png',
-      eventImg: '/15.png',
+      certImg: '/images/optimized/award-edutalk-team.webp',
+      eventImg: '/images/optimized/award-stage-manikarumi.webp',
       link: 'https://umm.ac.id',
       linkLabel: 'Publikasi UMM ↗',
     },
@@ -574,8 +580,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       organizer: 'Universitas Negeri Surabaya',
       scope: 'Tingkat Nasional',
       desc: 'Penghargaan Pembicara Terbaik dalam presentasi bisnis dan sesi tanya jawab.',
-      certImg: '/16.png',
-      eventImg: '/17.png',
+      certImg: '/images/optimized/cert-compfest.webp',
+      eventImg: '/images/optimized/award-efest-trophy.webp',
       link: 'https://unesa.ac.id',
       linkLabel: 'Dokumentasi Unesa ↗',
     },
@@ -670,7 +676,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       year: '2024',
       tag: 'Marketing Strategy',
       badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
-      image: '/13.png',
+      image: '/images/optimized/cert-revou.webp',
       desc: 'Sertifikasi intensif perumusan digital marketing framework, strategi social media ads, riset target audiens, dan optimasi conversion funnel.',
       link: 'https://revou.co',
       linkLabel: 'Verifikasi RevoU ↗',
@@ -718,7 +724,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       year: '2024',
       tag: 'English Proficiency',
       badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
-      image: '/16.png',
+      image: '/images/optimized/cert-toeic.webp',
       desc: 'Sertifikasi kemahiran bahasa Inggris internasional dengan skor resmi 775 (Professional Working Proficiency) untuk komunikasi bisnis global.',
       link: 'https://itc-indonesia.com',
       linkLabel: 'Sertifikat Resmi TOEIC ↗',
@@ -733,7 +739,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       tag: 'Campus Leadership & Tech Community',
       desc: 'Representatif ekosistem Google di kampus, memfasilitasi sesi pengenalan teknologi dan kegiatan komunitas mahasiswa.',
       highlights: ['Google Ecosystem', 'Tech Workshops', 'Komunitas Mahasiswa'],
-      images: ['/11.png', '/12.png', '/10.png'],
+      images: ['/images/optimized/org-gsa-cert.webp', '/images/optimized/org-gsa-feed.webp', '/images/optimized/org-gsa-story.webp'],
     },
     {
       id: 'hmti',
@@ -743,7 +749,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       tag: 'Executive Governance',
       desc: 'Membantu koordinasi lintas divisi dan mendukung kelancaran pelaksanaan program kerja mahasiswa Jurusan TI.',
       highlights: ['Koordinasi Divisi', 'Program Kerja Mahasiswa', 'Aspirasi Mahasiswa'],
-      images: ['/13.png', '/14.png', '/1.png'],
+      images: ['/images/optimized/org-hmti-podium1.webp', '/images/optimized/org-hmti-cert.webp', '/images/optimized/org-hmti-team.webp'],
     },
     {
       id: 'kpu',
@@ -753,7 +759,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       tag: 'Administrative & Electoral Governance',
       desc: 'Mengelola tata kelola administrasi, surat-menyurat, dan dokumentasi pada pemilihan umum raya himpunan mahasiswa.',
       highlights: ['Administrasi Pemilu', 'Verifikasi Berkas', 'Dokumentasi Acara'],
-      images: ['/15.png', '/16.png', '/3.png'],
+      images: ['/images/optimized/org-kpu-team.webp', '/images/optimized/org-kpu-cert.webp', '/images/optimized/org-kpu-desk.webp'],
     },
     {
       id: 'pkkmb',
@@ -763,7 +769,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       tag: 'Operations & Event Leadership',
       desc: 'Mengkoordinasikan kepanitiaan dalam penyelenggaraan orientasi mahasiswa baru jurusan TI.',
       highlights: ['Koordinasi Panitia', 'Alur Acara', 'Penyambutan Mahasiswa Baru'],
-      images: ['/17.png', '/11.png', '/4.png'],
+      images: ['/images/optimized/org-pkkmb-stage.webp', '/images/optimized/org-pkkmb-cert.webp', '/images/optimized/org-pkkmb-crowd.webp'],
     },
     {
       id: 'kpm',
@@ -773,7 +779,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       tag: 'Retail & Inventory Management',
       desc: 'Membantu pengelolaan stok merchandise dan pencatatan transaksi kasir seragam UKM.',
       highlights: ['Merchandise Organisasi', 'Pelayanan Transaksi', 'Pencatatan Kasir'],
-      images: ['/12.png', '/13.png', '/5.png'],
+      images: ['/images/optimized/org-mengajar-mcc.webp', '/images/optimized/org-mengajar-cert.webp', '/images/optimized/org-mengajar-class.webp'],
     },
   ],
 };
@@ -796,20 +802,132 @@ let activePortfolioData: PortfolioData = DEFAULT_PORTFOLIO_DATA;
  * Normalizes and ensures all required sections exist without destructively 
  * overriding or re-injecting deleted items into user arrays.
  */
+const DANGEROUS_SCHEME_RE = /^\s*(?:javascript|data|vbscript)\s*:/i;
+
+export function isDangerousUrl(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  // eslint-disable-next-line no-control-regex
+  const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  return DANGEROUS_SCHEME_RE.test(cleaned);
+}
+
+export function sanitizeSafeUrl(value: unknown, allowMailto = false): string {
+  if (typeof value !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  const trimmed = value.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!trimmed) return '';
+  if (DANGEROUS_SCHEME_RE.test(trimmed)) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  if (trimmed.startsWith('#') || trimmed.startsWith('?')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return trimmed;
+    if (allowMailto && parsed.protocol === 'mailto:') return trimmed;
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+export function containsDangerousPortfolioUrl(payload: Partial<PortfolioData>): boolean {
+  const candidates: unknown[] = [];
+  if (payload.socials) {
+    candidates.push(
+      payload.socials.whatsapp,
+      payload.socials.linkedin,
+      payload.socials.instagram,
+      payload.socials.tiktok,
+      payload.socials.youtube,
+      payload.socials.medium,
+      payload.socials.email
+    );
+  }
+  if (payload.creatorAccounts) {
+    for (const acc of Object.values(payload.creatorAccounts)) {
+      if (!acc) continue;
+      candidates.push(acc.centerLink, acc.leftPhoneLink, acc.rightPhoneLink, acc.link);
+    }
+  }
+  for (const list of [payload.experiences, payload.projects]) {
+    for (const item of list || []) {
+      if (!item) continue;
+      candidates.push(item.link, item.linkThumbnail, item.newsLink, item.newsThumbnail);
+    }
+  }
+  for (const a of payload.awards || []) {
+    if (!a) continue;
+    candidates.push(a.link, a.videoLink);
+  }
+  for (const o of payload.organizations || []) {
+    if (!o) continue;
+    candidates.push(o.link);
+  }
+  for (const c of payload.certifications || []) {
+    if (!c) continue;
+    candidates.push(c.link);
+  }
+  return candidates.some((u) => isDangerousUrl(u));
+}
+
 export function cleanPortfolioData(raw?: Partial<PortfolioData> | null): PortfolioData {
   if (!raw) return DEFAULT_PORTFOLIO_DATA;
+
+  const cleanCreator = (src: Record<string, CreatorAccount>): Record<string, CreatorAccount> => {
+    const out: Record<string, CreatorAccount> = {};
+    for (const [k, acc] of Object.entries(src)) {
+      if (!acc) continue;
+      out[k] = {
+        ...acc,
+        centerLink: sanitizeSafeUrl(acc.centerLink),
+        leftPhoneLink: sanitizeSafeUrl(acc.leftPhoneLink),
+        rightPhoneLink: sanitizeSafeUrl(acc.rightPhoneLink),
+        link: sanitizeSafeUrl(acc.link),
+      };
+    }
+    return out;
+  };
+
+  const cleanDocs = (list: ProjectDoc[]): ProjectDoc[] =>
+    list.map((item) => ({
+      ...item,
+      link: sanitizeSafeUrl(item.link),
+      linkThumbnail: sanitizeSafeUrl(item.linkThumbnail),
+      newsLink: sanitizeSafeUrl(item.newsLink),
+      newsThumbnail: sanitizeSafeUrl(item.newsThumbnail),
+    }));
+
+  const rawSocials = raw.socials ? { ...DEFAULT_PORTFOLIO_DATA.socials, ...raw.socials } : DEFAULT_PORTFOLIO_DATA.socials;
 
   return {
     hero: raw.hero ? { ...DEFAULT_PORTFOLIO_DATA.hero, ...raw.hero } : DEFAULT_PORTFOLIO_DATA.hero,
     academic: raw.academic || DEFAULT_PORTFOLIO_DATA.academic,
-    socials: raw.socials ? { ...DEFAULT_PORTFOLIO_DATA.socials, ...raw.socials } : DEFAULT_PORTFOLIO_DATA.socials,
-    creatorAccounts: raw.creatorAccounts || DEFAULT_PORTFOLIO_DATA.creatorAccounts,
-    experiences: Array.isArray(raw.experiences) ? raw.experiences : (DEFAULT_PORTFOLIO_DATA.experiences || []),
-    projects: Array.isArray(raw.projects) ? raw.projects : DEFAULT_PORTFOLIO_DATA.projects,
-    awards: Array.isArray(raw.awards) ? raw.awards : DEFAULT_PORTFOLIO_DATA.awards,
-    organizations: Array.isArray(raw.organizations) ? raw.organizations : (DEFAULT_PORTFOLIO_DATA.organizations || []),
+    socials: {
+      ...rawSocials,
+      whatsapp: sanitizeSafeUrl(rawSocials.whatsapp),
+      linkedin: sanitizeSafeUrl(rawSocials.linkedin),
+      instagram: sanitizeSafeUrl(rawSocials.instagram),
+      tiktok: sanitizeSafeUrl(rawSocials.tiktok),
+      youtube: sanitizeSafeUrl(rawSocials.youtube),
+      medium: sanitizeSafeUrl(rawSocials.medium),
+      email: isDangerousUrl(rawSocials.email) ? '' : rawSocials.email,
+    },
+    creatorAccounts: cleanCreator(raw.creatorAccounts || DEFAULT_PORTFOLIO_DATA.creatorAccounts),
+    experiences: cleanDocs(Array.isArray(raw.experiences) ? raw.experiences : (DEFAULT_PORTFOLIO_DATA.experiences || [])),
+    projects: cleanDocs(Array.isArray(raw.projects) ? raw.projects : DEFAULT_PORTFOLIO_DATA.projects),
+    awards: (Array.isArray(raw.awards) ? raw.awards : DEFAULT_PORTFOLIO_DATA.awards).map((a) => ({
+      ...a,
+      link: sanitizeSafeUrl(a.link),
+      videoLink: sanitizeSafeUrl(a.videoLink),
+    })),
+    organizations: (Array.isArray(raw.organizations) ? raw.organizations : (DEFAULT_PORTFOLIO_DATA.organizations || [])).map((o) => ({
+      ...o,
+      link: sanitizeSafeUrl(o.link),
+    })),
     skills: Array.isArray(raw.skills) ? raw.skills : (DEFAULT_PORTFOLIO_DATA.skills || []),
-    certifications: Array.isArray(raw.certifications) ? raw.certifications : (DEFAULT_PORTFOLIO_DATA.certifications || []),
+    certifications: (Array.isArray(raw.certifications) ? raw.certifications : (DEFAULT_PORTFOLIO_DATA.certifications || [])).map((c) => ({
+      ...c,
+      link: sanitizeSafeUrl(c.link),
+    })),
   };
 }
 
@@ -1086,6 +1204,7 @@ export async function sanitizeAndUploadAllImages(data: PortfolioData): Promise<P
 export interface SaveResult {
   success: boolean;
   isLocalFallback?: boolean;
+  unauthorized?: boolean;
   data?: PortfolioData;
   message?: string;
   error?: string;
@@ -1117,6 +1236,15 @@ export async function savePortfolioData(data: PortfolioData): Promise<SaveResult
     });
 
     const json = await res.json().catch(() => ({}));
+
+    if (res.status === 401 || res.status === 403) {
+      return {
+        success: false,
+        unauthorized: true,
+        data: cleanData,
+        error: json.error || 'Sesi admin berakhir atau belum login. Silakan login kembali.',
+      };
+    }
 
     if (res.ok && json.success) {
       return {

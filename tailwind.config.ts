@@ -9,44 +9,65 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        ivory: {
+          DEFAULT: '#F8F5EF',
+          soft: '#FCFBF8',
+          warm: '#F2EDE4',
+          border: '#E2DBD0',
+        },
+        cream: {
+          DEFAULT: '#F2EDE4',
+          soft: '#F8F5EF',
+        },
         sage: {
-          bg: '#E8EFE5',
-          light: '#F2F7EF',
-          border: '#CAD7C5',
-          DEFAULT: '#94AB8B',
-          dark: '#455E3F',
-          deep: '#293B25',
+          bg: '#EEF1EB',
+          light: '#F5F7F3',
+          border: '#CFD6CA',
+          DEFAULT: '#A8B5A0',
+          muted: '#8FA086',
+          dark: '#667761',
+          deep: '#465442',
         },
         forest: {
-          DEFAULT: '#253521',
-          dark: '#1A2617',
-          light: '#354B2F',
+          DEFAULT: '#667761',
+          dark: '#3D4939',
+          light: '#7F9179',
         },
         rose: {
-          petal: '#FBF0F4',
-          blush: '#F5D3DC',
-          dusty: '#BD5871',
-          DEFAULT: '#A6435B',
-          berry: '#781E34',
-          dark: '#4C1021',
+          petal: '#FAF1F3',
+          blush: '#F2DCE1',
+          dusty: '#C98291',
+          DEFAULT: '#C98291',
+          berry: '#873F50',
+          dark: '#6D2E3D',
         },
-        charcoal: '#212B1E',
+        burgundy: {
+          DEFAULT: '#873F50',
+          dark: '#6D2E3D',
+          light: '#C98291',
+          soft: '#F6E8EC',
+        },
+        ink: {
+          DEFAULT: '#24201E',
+          muted: '#5F5752',
+        },
+        charcoal: '#24201E',
       },
       fontFamily: {
-        // Modern geometric sans-serif (Urbanist - matching Hilman Portfolio)
-        sans: ["'Urbanist'", "system-ui", "-apple-system", "sans-serif"],
-        body: ["'Urbanist'", "system-ui", "-apple-system", "sans-serif"],
-        source: ["'Urbanist'", "system-ui", "-apple-system", "sans-serif"],
-        subheader: ["'Urbanist'", "system-ui", "-apple-system", "sans-serif"],
-        futura: ["'Urbanist'", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["'Urbanist'", "ui-monospace", "monospace"],
-        
-        // Luxury high-contrast editorial serif (Instrument Serif - matching Hilman Portfolio)
-        serif: ["'Instrument Serif'", "Georgia", "serif"],
-        title: ["'Instrument Serif'", "Georgia", "serif"],
-        quincy: ["'Instrument Serif'", "Georgia", "serif"],
-        editorial: ["'Instrument Serif'", "Georgia", "serif"],
-        script: ["'Instrument Serif'", "Georgia", "serif"],
+        // Modern readable sans-serif (Manrope)
+        sans: ["var(--font-manrope)", "system-ui", "-apple-system", "sans-serif"],
+        body: ["var(--font-manrope)", "system-ui", "-apple-system", "sans-serif"],
+        source: ["var(--font-manrope)", "system-ui", "-apple-system", "sans-serif"],
+        subheader: ["var(--font-manrope)", "system-ui", "-apple-system", "sans-serif"],
+        futura: ["var(--font-manrope)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-manrope)", "ui-monospace", "monospace"],
+
+        // Editorial serif (Newsreader)
+        serif: ["var(--font-newsreader)", "Georgia", "serif"],
+        title: ["var(--font-newsreader)", "Georgia", "serif"],
+        quincy: ["var(--font-newsreader)", "Georgia", "serif"],
+        editorial: ["var(--font-newsreader)", "Georgia", "serif"],
+        script: ["var(--font-newsreader)", "Georgia", "serif"],
       },
       letterSpacing: {
         'subheader': '0.22em',
