@@ -86,6 +86,37 @@ export function verifySameOrigin(req: NextRequest): boolean {
   return allowedOrigins.has(parsedOrigin.origin);
 }
 
+/**
+ * Resolves the trusted base origin for auth redirects (e.g. password recovery).
+ * Uses the local request origin on localhost, and prefers configured production URLs otherwise.
+ */
+export function resolveTrustedSiteOrigin(req: NextRequest): string {
+  const reqUrl = req.nextUrl;
+  const isLocalHost =
+    reqUrl.hostname === 'localhost' ||
+    reqUrl.hostname === '127.0.0.1' ||
+    reqUrl.hostname === '[::1]';
+
+  if (isLocalHost) {
+    return reqUrl.origin;
+  }
+
+  for (const envUrl of [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.SITE_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+  ]) {
+    if (!envUrl) continue;
+    try {
+      return new URL(envUrl).origin;
+    } catch {}
+  }
+
+  return reqUrl.origin;
+}
+
 export function applySessionCookies(
   res: NextResponse,
   session: Pick<Session, 'access_token' | 'refresh_token' | 'expires_in'>

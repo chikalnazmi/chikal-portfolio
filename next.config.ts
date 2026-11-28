@@ -9,6 +9,23 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '50mb',
     },
   },
+  async headers() {
+    return [
+      {
+        source: '/admin/reset-password',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, no-cache, must-revalidate, max-age=0',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'no-referrer',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
