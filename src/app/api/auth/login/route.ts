@@ -1,80 +1,103 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseServerAnonClient } from '@/lib/supabase-server';
 import {
   applySessionCookies,
-  isAdminAllowlistConfigured,
-  isAllowedAdminEmail,
+  checkLoginThrottle,
+  clearLoginThrottle,
+  createSignedSessionToken,
+  isAdminAuthConfigured,
+  recordFailedLoginAttempt,
+  verifyAdminPassword,
   verifySameOrigin,
 } from '@/lib/admin-auth';
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+};
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export async function POST(req: NextRequest) {
   try {
     if (!verifySameOrigin(req)) {
       return NextResponse.json(
         { error: 'Forbidden: invalid request origin.' },
-        { status: 403 }
+        { status: 403, headers: NO_STORE_HEADERS }
       );
     }
 
-    if (!isAdminAllowlistConfigured()) {
+    if (!isAdminAuthConfigured()) {
       return NextResponse.json(
-        { error: 'Admin access is not configured: ADMIN_ALLOWED_EMAILS allowlist is required.' },
-        { status: 503 }
+        { error: 'Admin authentication is not configured on the server.' },
+        { status: 503, headers: NO_STORE_HEADERS }
       );
     }
 
-    const client = createSupabaseServerAnonClient();
-    if (!client) {
+    const throttle = checkLoginThrottle(req);
+    if (throttle.blocked) {
       return NextResponse.json(
-        { error: 'Supabase authentication is not configured on the server.' },
-        { status: 503 }
+        {
+          error: `Terlalu banyak percobaan login gagal. Coba lagi dalam ${Math.ceil(throttle.retryAfterSeconds / 60)} menit.`,
+        },
+        {
+          status: 429,
+          headers: {
+            ...NO_STORE_HEADERS,
+            'Retry-After': String(throttle.retryAfterSeconds),
+          },
+        }
       );
     }
 
     const body = await req.json().catch(() => null);
-    const email = typeof body?.email === 'string' ? body.email.trim() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
 
-    if (!email || !password) {
+    if (!password) {
       return NextResponse.json(
-        { error: 'Email and password are required.' },
-        { status: 400 }
+        { error: 'Password wajib diisi.' },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    const { data, error } = await client.auth.signInWithPassword({
-      email,
-      password,
-    });
+    if (!verifyAdminPassword(password)) {
+      const delayMs = Math.min(1500, 500 + throttle.fails * 200);
+      await sleep(delayMs);
 
-    if (error || !data?.session || !data?.user) {
+      const res = NextResponse.json(
+        { error: 'Password tidak valid.' },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+      recordFailedLoginAttempt(req, res);
+      return res;
+    }
+
+    const token = createSignedSessionToken();
+    if (!token) {
       return NextResponse.json(
-        { error: 'Invalid email or password.' },
-        { status: 401 }
+        { error: 'Gagal membuat sesi admin.' },
+        { status: 500, headers: NO_STORE_HEADERS }
       );
     }
 
-    if (!isAllowedAdminEmail(data.user.email)) {
-      return NextResponse.json(
-        { error: 'This account is not authorized to access Admin.' },
-        { status: 403 }
-      );
-    }
-
-    const res = NextResponse.json({
-      authenticated: true,
-      user: {
-        id: data.user.id,
-        email: data.user.email,
+    const res = NextResponse.json(
+      {
+        authenticated: true,
+        user: {
+          id: 'admin',
+          email: 'Studio Admin',
+        },
       },
-    });
-    applySessionCookies(res, data.session);
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+    clearLoginThrottle(req, res);
+    applySessionCookies(res, token);
     return res;
-  } catch (err) {
-    console.error('Auth login error:', err);
+  } catch {
+    console.error('Auth login error.');
     return NextResponse.json(
-      { error: 'Authentication service unavailable.' },
-      { status: 500 }
+      { error: 'Layanan autentikasi sedang tidak tersedia.' },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

@@ -22,13 +22,9 @@ export default function AdminPortal() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
-  const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [isForgotPasswordMode, setIsForgotPasswordMode] = useState(false);
-  const [forgotMessage, setForgotMessage] = useState<string | null>(null);
-  const [isSendingReset, setIsSendingReset] = useState(false);
   const [activeTab, setActiveTab] = useState<'hero' | 'education' | 'experience' | 'projects' | 'awards' | 'organizations' | 'skills' | 'creator' | 'socials' | 'photoguide' | 'supabase'>('hero');
   const [data, setData] = useState<PortfolioData>(DEFAULT_PORTFOLIO_DATA);
   const [activeCreatorKey, setActiveCreatorKey] = useState<string>('personal');
@@ -108,47 +104,20 @@ export default function AdminPortal() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput, password: passwordInput }),
+        body: JSON.stringify({ password: passwordInput }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json?.authenticated) {
         setIsAuthenticated(true);
-        setAdminEmail(json.user?.email || emailInput);
+        setAdminEmail(json.user?.email || 'Studio Admin');
         setPasswordInput('');
       } else {
-        setAuthError(json?.error || 'Email atau password tidak valid.');
+        setAuthError(json?.error || 'Password tidak valid.');
       }
     } catch {
       setAuthError('Gagal terhubung ke server autentikasi.');
     } finally {
       setIsLoggingIn(false);
-    }
-  };
-
-  const handleForgotPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    setForgotMessage(null);
-    setIsSendingReset(true);
-    try {
-      const res = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok) {
-        setForgotMessage(
-          json?.message ||
-            'Jika email terdaftar sebagai administrator yang diizinkan, tautan reset password telah dikirim.'
-        );
-      } else {
-        setAuthError(json?.error || 'Gagal memproses permintaan reset password.');
-      }
-    } catch {
-      setAuthError('Gagal terhubung ke server autentikasi.');
-    } finally {
-      setIsSendingReset(false);
     }
   };
 
@@ -257,131 +226,47 @@ export default function AdminPortal() {
               Chikal Content Studio
             </h1>
             <p className="text-xs text-sage-200/80 mt-1 font-source">
-              Masuk menggunakan akun Supabase Auth administrator untuk mengelola portofolio.
+              Masukkan password administrator untuk mengelola portofolio.
             </p>
           </div>
 
-          {isForgotPasswordMode ? (
-            <form onSubmit={handleForgotPassword} className="space-y-4">
-              <div>
-                <label className="block text-xs font-mono text-sage-200 mb-1.5 uppercase tracking-wider">
-                  Email Admin
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={emailInput}
-                  onChange={(e) => {
-                    setEmailInput(e.target.value);
-                    setAuthError(null);
-                    setForgotMessage(null);
-                  }}
-                  placeholder="admin@example.com"
-                  className="w-full px-4 py-3 rounded-xl bg-black/40 border border-[#CAD7C5]/40 text-white placeholder-white/30 focus:outline-none focus:border-rose-blush text-sm shadow-inner"
-                  autoFocus
-                />
-              </div>
-
-              {forgotMessage && (
-                <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-400/40 text-emerald-200 text-xs text-center leading-relaxed">
-                  {forgotMessage}
-                </div>
-              )}
-
-              {authError && (
-                <p className="text-rose-300 text-xs text-center font-medium">
-                  {authError}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSendingReset}
-                className="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark disabled:opacity-60 text-white font-bold text-sm tracking-wide transition-all shadow-md active:scale-98 cursor-pointer"
-              >
-                {isSendingReset ? 'Mengirim Tautan...' : 'Kirim Tautan Reset Password ➔'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsForgotPasswordMode(false);
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-mono text-sage-200 mb-1.5 uppercase tracking-wider">
+                Password Admin
+              </label>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={passwordInput}
+                onChange={(e) => {
+                  setPasswordInput(e.target.value);
                   setAuthError(null);
-                  setForgotMessage(null);
                 }}
-                className="w-full py-2 text-xs text-sage-200 hover:text-rose-blush underline cursor-pointer"
-              >
-                ← Kembali ke Login
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-mono text-sage-200 mb-1.5 uppercase tracking-wider">
-                  Email Admin
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={emailInput}
-                  onChange={(e) => {
-                    setEmailInput(e.target.value);
-                    setAuthError(null);
-                  }}
-                  placeholder="admin@example.com"
-                  className="w-full px-4 py-3 rounded-xl bg-black/40 border border-[#CAD7C5]/40 text-white placeholder-white/30 focus:outline-none focus:border-rose-blush text-sm shadow-inner"
-                  autoFocus
-                />
-              </div>
+                placeholder="••••••••"
+                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-[#CAD7C5]/40 text-white placeholder-white/30 focus:outline-none focus:border-rose-blush text-sm shadow-inner"
+                autoFocus
+              />
+            </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-mono text-sage-200 uppercase tracking-wider">
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsForgotPasswordMode(true);
-                      setAuthError(null);
-                      setForgotMessage(null);
-                    }}
-                    className="text-[11px] text-sage-200 hover:text-rose-blush underline cursor-pointer"
-                  >
-                    Lupa Password?
-                  </button>
-                </div>
-                <input
-                  type="password"
-                  required
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    setAuthError(null);
-                  }}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 rounded-xl bg-black/40 border border-[#CAD7C5]/40 text-white placeholder-white/30 focus:outline-none focus:border-rose-blush text-sm shadow-inner"
-                />
-              </div>
+            {authError && (
+              <p className="text-rose-300 text-xs text-center font-medium">
+                {authError}
+              </p>
+            )}
 
-              {authError && (
-                <p className="text-rose-300 text-xs text-center font-medium">
-                  {authError}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isLoggingIn}
-                className="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark disabled:opacity-60 text-white font-bold text-sm tracking-wide transition-all shadow-md active:scale-98 cursor-pointer"
-              >
-                {isLoggingIn ? 'Memverifikasi...' : 'Buka Studio Edit ➔'}
-              </button>
-            </form>
-          )}
+            <button
+              type="submit"
+              disabled={isLoggingIn}
+              className="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark disabled:opacity-60 text-white font-bold text-sm tracking-wide transition-all shadow-md active:scale-98 cursor-pointer"
+            >
+              {isLoggingIn ? 'Memverifikasi...' : 'Buka Studio Edit ➔'}
+            </button>
+          </form>
 
           <div className="mt-6 pt-6 border-t border-white/10 text-center text-xs text-white/50 flex items-center justify-between">
-            <span className="font-mono text-[11px]">Supabase Auth · HTTP-Only</span>
+            <span className="font-mono text-[11px]">Signed Session · HTTP-Only</span>
             <Link href="/" className="hover:text-rose-blush underline">
               ← Ke Beranda
             </Link>

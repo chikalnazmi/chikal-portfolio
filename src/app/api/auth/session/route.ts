@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { applySessionCookies, verifyAdminSession } from '@/lib/admin-auth';
+import { verifyAdminSession } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -14,19 +14,11 @@ export async function GET() {
     return NextResponse.json({ authenticated: false }, { status: 200, headers });
   }
 
-  const res = NextResponse.json(
+  return NextResponse.json(
     {
       authenticated: true,
-      user: {
-        id: session.user.id,
-        email: session.user.email,
-      },
+      user: session.user,
     },
     { status: 200, headers }
   );
-
-  if (session.refreshedSession) {
-    applySessionCookies(res, session.refreshedSession);
-  }
-  return res;
 }
