@@ -682,9 +682,9 @@ export default function Home() {
           {/* Action CTA */}
           <div className="hidden sm:flex items-center gap-2.5">
             <a
-              href="https://wa.me/6281234567890?text=Halo%20Chikal,%20saya%20tertarik%20berdiskusi%20mengenai%20peluang%20kerjasama."
-              target="_blank"
-              rel="noopener noreferrer"
+              href={portfolioData.socials?.whatsapp || `mailto:${portfolioData.socials?.email || 'chikalnazmi@gmail.com'}`}
+              target={portfolioData.socials?.whatsapp ? '_blank' : undefined}
+              rel={portfolioData.socials?.whatsapp ? 'noopener noreferrer' : undefined}
               className="px-3.5 py-1 rounded-full text-[11px] font-semibold bg-rose-dark text-white hover:bg-rose-berry transition-colors shadow-2xs"
             >
               Let&apos;s Connect ↗
@@ -735,9 +735,9 @@ export default function Home() {
               Hobbies
             </a>
             <a
-              href="https://wa.me/6281234567890"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={portfolioData.socials?.whatsapp || `mailto:${portfolioData.socials?.email || 'chikalnazmi@gmail.com'}`}
+              target={portfolioData.socials?.whatsapp ? '_blank' : undefined}
+              rel={portfolioData.socials?.whatsapp ? 'noopener noreferrer' : undefined}
               className="mt-2 text-center py-2 rounded-xl bg-rose-dark text-white text-xs font-semibold"
             >
               Hubungi via WhatsApp ↗
@@ -878,9 +878,9 @@ export default function Home() {
 
               {/* Get in Touch CTA Button */}
               <a
-                href={portfolioData.socials?.whatsapp || "https://wa.me/6281234567890?text=Halo%20Chikal,%20saya%20tertarik%20berdiskusi%20mengenai%20peluang%20kerjasama."}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={portfolioData.socials?.whatsapp || `mailto:${portfolioData.socials?.email || 'chikalnazmi@gmail.com'}`}
+                target={portfolioData.socials?.whatsapp ? '_blank' : undefined}
+                rel={portfolioData.socials?.whatsapp ? 'noopener noreferrer' : undefined}
                 className="hero-cta-btn inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-forest hover:bg-rose-dark text-[#E8EFE5] text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg transition-all"
               >
                 <span>→</span>
@@ -1201,9 +1201,9 @@ export default function Home() {
 
             {/* WhatsApp Contact Action */}
             <a
-              href={portfolioData.socials?.whatsapp || "https://wa.me/6281234567890"}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={portfolioData.socials?.whatsapp || `mailto:${portfolioData.socials?.email || 'chikalnazmi@gmail.com'}`}
+              target={portfolioData.socials?.whatsapp ? '_blank' : undefined}
+              rel={portfolioData.socials?.whatsapp ? 'noopener noreferrer' : undefined}
               className="w-full py-2.5 px-4 rounded-xl bg-[#F4F7F2] hover:bg-forest border border-[#CAD7C5] hover:border-forest text-forest hover:text-white text-xs sm:text-sm font-bold shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Diskusi Peluang Karir via WhatsApp</span>

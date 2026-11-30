@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ProjectMediaGallery from '@/components/ProjectMediaGallery';
+import { DEFAULT_PORTFOLIO_DATA } from '@/lib/portfolio-store';
 
 interface ProjectDetailData {
   slug: string;
@@ -327,12 +328,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 Saya terbuka untuk mendiskusikan implementasi teknis dan strategi bisnis dari studi kasus ini.
               </p>
               <a
-                href="https://wa.me/6281234567890?text=Halo%20Chikal,%20saya%20tertarik%20mendiskusikan%20proyek%20portfolio%20Anda."
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:${DEFAULT_PORTFOLIO_DATA.socials.email}?subject=${encodeURIComponent(`Diskusi Proyek: ${project.title}`)}`}
                 className="w-full py-2.5 rounded-full bg-rose-dark text-white hover:bg-rose-berry text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-1.5"
               >
-                <span>Hubungi via WhatsApp ↗</span>
+                <span>Hubungi via Email ↗</span>
               </a>
             </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { getMediaImgStyle, type MediaSlot } from "@/lib/media-utils";
 
 export interface ConstellationItem {
   src: string;
@@ -10,6 +11,7 @@ export interface ConstellationItem {
   description?: string;
   /** Items that share a tag form a constellation. */
   tags: string[];
+  media?: MediaSlot;
 }
 
 export interface ConstellationGalleryProps
@@ -602,6 +604,7 @@ export function ConstellationGallery({
               <img
                 src={item.src}
                 alt={item.alt ?? item.title ?? ""}
+                style={item.media ? getMediaImgStyle(item.media) : undefined}
                 loading="lazy"
                 decoding="async"
                 draggable={false}

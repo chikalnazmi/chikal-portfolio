@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { getMediaImgStyle, type MediaSlot } from "@/lib/media-utils";
 
 export interface TimelineEntry {
   id: string;
@@ -12,6 +13,7 @@ export interface TimelineEntry {
   summary: string;
   image: string;
   imageAlt?: string;
+  imageMedia?: MediaSlot;
 }
 
 interface HorizontalTimelineProps {
@@ -238,6 +240,7 @@ export function HorizontalTimeline({
               <img
                 src={activeItem.image}
                 alt={activeItem.imageAlt || `${activeItem.role} — ${activeItem.organization}`}
+                style={activeItem.imageMedia ? getMediaImgStyle(activeItem.imageMedia) : undefined}
                 loading="lazy"
                 decoding="async"
                 draggable={false}

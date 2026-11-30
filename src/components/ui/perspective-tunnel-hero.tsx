@@ -12,11 +12,14 @@ import {
   useTransform,
 } from "framer-motion";
 
+import { getMediaImgStyle, type MediaSlot } from "@/lib/media-utils";
+
 export interface TunnelMediaItem {
   src: string;
   title: string;
   section?: string;
   fit?: "cover" | "contain";
+  media?: MediaSlot;
 }
 
 interface TunnelCardData {
@@ -187,7 +190,8 @@ function TunnelCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={card.item.src}
-          alt={card.item.title}
+          alt={card.item.media?.alt || card.item.title}
+          style={card.item.media ? getMediaImgStyle(card.item.media) : undefined}
           loading="lazy"
           draggable={false}
           className={

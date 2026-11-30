@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import {
-  getPortfolioData,
+  DEFAULT_PORTFOLIO_DATA,
   fetchPortfolioDataFromSupabase,
   subscribeToPortfolioUpdates,
   PortfolioData,
@@ -24,9 +24,20 @@ import GlobalImageViewer, {
   type OpenImageViewerFn,
 } from '@/components/film-preview/GlobalImageViewer';
 
-export default function FilmPortfolioView() {
+export interface FilmPortfolioViewProps {
+  initialData?: PortfolioData;
+  isPreview?: boolean;
+}
+
+export default function FilmPortfolioView({
+  initialData,
+  isPreview = false,
+}: FilmPortfolioViewProps = {}) {
   const [lang, setLang] = useState<Language>('id');
-  const [portfolioData, setPortfolioData] = useState<PortfolioData>(() => getPortfolioData());
+  const [portfolioData, setPortfolioData] = useState<PortfolioData>(
+    () => initialData || DEFAULT_PORTFOLIO_DATA
+  );
+  const activeData = isPreview && initialData ? initialData : portfolioData;
   const [viewerState, setViewerState] = useState<{
     isOpen: boolean;
     title: string;
@@ -59,6 +70,7 @@ export default function FilmPortfolioView() {
   };
 
   useEffect(() => {
+    if (isPreview) return;
     fetchPortfolioDataFromSupabase().then((remoteData) => {
       if (remoteData) {
         setPortfolioData(remoteData);
@@ -68,7 +80,7 @@ export default function FilmPortfolioView() {
       setPortfolioData(newData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [isPreview]);
 
   const openImageViewer: OpenImageViewerFn = (title, images) => {
     const clean = images.filter(Boolean);
@@ -94,55 +106,55 @@ export default function FilmPortfolioView() {
           <ShutterRollPortfolio
             lang={lang}
             onSetLang={handleSetLang}
-            portfolioData={portfolioData}
+            portfolioData={activeData}
             onOpenImageViewer={openImageViewer}
           />
 
           {/* 2. Mobile About Me & Education (Vertical sequence on < 1024px) */}
           <EducationCredentialsBlock
             lang={lang}
-            portfolioData={portfolioData}
+            portfolioData={activeData}
             onOpenImageViewer={openImageViewer}
           />
 
           {/* Transition 01 — Editorial Parallax: About Me -> Work Experience */}
-          <EditorialParallaxTransition lang={lang} />
+          <EditorialParallaxTransition lang={lang} portfolioData={activeData} />
 
           {/* 3. Work Experience (Journal Spread Carousel) */}
           <WorkExperienceSection
             lang={lang}
-            portfolioData={portfolioData}
+            portfolioData={activeData}
             onOpenImageViewer={openImageViewer}
           />
 
           {/* 4. Selected Projects (Halo Reel Orbit Gallery) */}
           <ProjectsFolderSection
             lang={lang}
-            portfolioData={portfolioData}
+            portfolioData={activeData}
             onOpenImageViewer={openImageViewer}
           />
 
           {/* 5. Awards & Achievements (Continuous Tilted 3D Horizontal Exhibition) */}
           <AwardsAchievementsSection
             lang={lang}
-            portfolioData={portfolioData}
+            portfolioData={activeData}
           />
 
           {/* 6. Organizational Experience (Frosted Folder Lookbook) */}
           <OrganizationalExperienceSection
             lang={lang}
-            portfolioData={portfolioData}
+            portfolioData={activeData}
           />
 
           {/* 7. Hobbies & Creativity */}
           <HobbiesCreativitySection
             lang={lang}
-            portfolioData={portfolioData}
+            portfolioData={activeData}
             onOpenImageViewer={openImageViewer}
           />
 
           {/* 8. Final Section — Connect With Me */}
-          <FilmContactFooter lang={lang} portfolioData={portfolioData} />
+          <FilmContactFooter lang={lang} portfolioData={activeData} />
         </div>
 
         <GlobalImageViewer

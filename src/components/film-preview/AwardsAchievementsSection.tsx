@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { PortfolioData, DEFAULT_PORTFOLIO_DATA } from '@/lib/portfolio-store';
+import { getMediaImgStyle, resolveMediaSlot, type MediaSlot } from '@/lib/media-utils';
 import { Language } from '@/lib/translations';
 import { toOptimizedAsset } from '@/components/film-preview/asset-utils';
 
@@ -15,6 +16,7 @@ interface ExhibitionPhoto {
   id: string;
   src: string;
   alt: string;
+  media: MediaSlot;
 }
 
 export default function AwardsAchievementsSection({
@@ -36,18 +38,33 @@ export default function AwardsAchievementsSection({
     const photos: ExhibitionPhoto[] = [];
     const seen = new Set<string>();
 
-    awards.forEach((award, idx) => {
-      const imgs = [award.eventImg, award.certImg, ...(award.extraImages || [])]
-        .filter(Boolean)
-        .map(toOptimizedAsset);
+    const sortedAwards = [...awards].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
-      imgs.forEach((src, imgIdx) => {
-        if (!src || seen.has(src)) return;
-        seen.add(src);
+    sortedAwards.forEach((award, idx) => {
+      const candidates: Array<{ src: string; slot?: MediaSlot }> = [
+        {
+          src: toOptimizedAsset(award.eventMedia?.url || award.eventImg),
+          slot: award.eventMedia,
+        },
+        {
+          src: toOptimizedAsset(award.certMedia?.url || award.certImg),
+          slot: award.certMedia,
+        },
+        ...(award.extraImages || []).map((img) => ({ src: toOptimizedAsset(img) })),
+      ].filter((c) => Boolean(c.src));
+
+      candidates.forEach((cand, imgIdx) => {
+        if (!cand.src || seen.has(cand.src)) return;
+        seen.add(cand.src);
+        const media = resolveMediaSlot(cand.slot || cand.src, {
+          alt: `${award.title} — ${award.organizer}`,
+          fit: 'contain',
+        });
         photos.push({
           id: `${award.id || `award-${idx}`}-${imgIdx}`,
-          src,
-          alt: `${award.title} — ${award.organizer}`,
+          src: media.url,
+          alt: media.alt || `${award.title} — ${award.organizer}`,
+          media,
         });
       });
     });
@@ -59,10 +76,15 @@ export default function AwardsAchievementsSection({
           .map(toOptimizedAsset)
           .forEach((src, i) => {
             if (photos.length < 12) {
+              const media = resolveMediaSlot(src, {
+                alt: `${award.title} — ${award.organizer}`,
+                fit: 'contain',
+              });
               photos.push({
                 id: `extra-${award.id || idx}-${i}`,
-                src,
-                alt: `${award.title} — ${award.organizer}`,
+                src: media.url,
+                alt: media.alt || `${award.title} — ${award.organizer}`,
+                media,
               });
             }
           });
@@ -210,6 +232,7 @@ export default function AwardsAchievementsSection({
                       <img
                         src={photo.src}
                         alt={photo.alt}
+                        style={getMediaImgStyle(photo.media)}
                         loading="lazy"
                         decoding="async"
                         draggable={false}
@@ -243,6 +266,7 @@ export default function AwardsAchievementsSection({
                       <img
                         src={photo.src}
                         alt={photo.alt}
+                        style={getMediaImgStyle(photo.media)}
                         loading="lazy"
                         decoding="async"
                         draggable={false}
@@ -276,6 +300,7 @@ export default function AwardsAchievementsSection({
                       <img
                         src={photo.src}
                         alt={photo.alt}
+                        style={getMediaImgStyle(photo.media)}
                         loading="lazy"
                         decoding="async"
                         draggable={false}

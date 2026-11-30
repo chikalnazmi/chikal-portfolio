@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { supabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase-server';
@@ -113,7 +114,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const filename = `${Date.now()}_${cleanName}`;
+    const contentHash = crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 16);
+    const filename = `${contentHash}_${cleanName}`;
     const MIME_BY_FORMAT: Record<DetectedFormat, string> = {
       jpeg: 'image/jpeg',
       png: 'image/png',
@@ -123,9 +125,25 @@ export async function POST(req: NextRequest) {
     };
     const contentType = MIME_BY_FORMAT[detected];
 
-    // 1. If Supabase Admin is configured, upload to Supabase Storage bucket 'portfolio'
+    // 1. If Supabase Admin is configured, check content-hash deduplication & upload to Supabase Storage
     if (isSupabaseAdminConfigured && supabaseAdmin) {
       try {
+        const storagePath = `uploads/${filename}`;
+        const { data: existingMedia } = await supabaseAdmin
+          .from('portfolio_media')
+          .select('url')
+          .eq('storage_path', storagePath)
+          .limit(1)
+          .maybeSingle();
+
+        if (existingMedia?.url) {
+          return NextResponse.json({
+            success: true,
+            url: existingMedia.url,
+            deduplicated: true,
+          });
+        }
+
         const { data: buckets } = await supabaseAdmin.storage.listBuckets();
         const hasBucket = buckets?.some((b) => b.name === 'portfolio');
         if (!hasBucket) {
@@ -138,7 +156,7 @@ export async function POST(req: NextRequest) {
 
         const { data: uploadData, error: uploadErr } = await supabaseAdmin.storage
           .from('portfolio')
-          .upload(`uploads/${filename}`, buffer, {
+          .upload(storagePath, buffer, {
             contentType,
             upsert: true,
           });
@@ -146,13 +164,21 @@ export async function POST(req: NextRequest) {
         if (!uploadErr && uploadData) {
           const { data: publicUrlData } = supabaseAdmin.storage
             .from('portfolio')
-            .getPublicUrl(`uploads/${filename}`);
+            .getPublicUrl(storagePath);
 
           if (publicUrlData?.publicUrl) {
             try {
-              const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-              await fs.mkdir(uploadsDir, { recursive: true });
-              await fs.writeFile(path.join(uploadsDir, filename), buffer);
+              await supabaseAdmin.from('portfolio_media').upsert(
+                {
+                  url: publicUrlData.publicUrl,
+                  storage_path: storagePath,
+                  filename: cleanName,
+                  mime_type: contentType,
+                  size_bytes: buffer.length,
+                  source: 'upload',
+                },
+                { onConflict: 'url' }
+              );
             } catch {}
 
             const res = NextResponse.json({ success: true, url: publicUrlData.publicUrl });

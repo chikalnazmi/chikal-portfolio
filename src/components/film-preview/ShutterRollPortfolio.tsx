@@ -1,7 +1,13 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { PortfolioData, DEFAULT_PORTFOLIO_DATA } from '@/lib/portfolio-store';
+import {
+  PortfolioData,
+  DEFAULT_PORTFOLIO_DATA,
+  type ProloguePolaroid,
+  type PrologueOrnament,
+} from '@/lib/portfolio-store';
+import { getMediaImgStyle, resolveMediaSlot } from '@/lib/media-utils';
 import { Language } from '@/lib/translations';
 import type { OpenImageViewerFn } from '@/components/film-preview/GlobalImageViewer';
 import OtherCertificatesModal from '@/components/film-preview/OtherCertificatesModal';
@@ -14,7 +20,7 @@ export interface ShutterRollPortfolioProps {
 }
 
 // 15 unique Polaroid documentation photos from public/ arranged across upper, mid, and lower tabletop (uniform 1:1)
-const TABLE_PRINTS = [
+const TABLE_PRINTS: ProloguePolaroid[] = [
   { src: '/1.webp', x: 11, y: 18, w: 7.4, r: 14, d: 0.55 },
   { src: '/2.webp', x: 25, y: 11, w: 7.4, r: -4, d: 0.35 },
   { src: '/3.webp', x: 38, y: 17, w: 7.4, r: 12, d: 0.5 },
@@ -36,7 +42,7 @@ const TABLE_PRINTS = [
 const TARGET = { x: 46.5, y: 34, w: 7.4, r: -2, src: '/portrait-bg.jpg' };
 
 // Botanical floral ornaments replacing film canisters
-const PROPS = [
+const PROPS: PrologueOrnament[] = [
   { src: '/floral_bouquet.webp', x: 67, y: 17, w: 14, r: -4, d: 0.5 },
   { src: '/floral_rose_branch.webp', x: 20, y: 24, w: 9.5, r: -16, d: 0.6 },
   { src: '/floral_vine.webp', x: 87, y: 52, w: 9.0, r: 14, d: 0.7 },
@@ -121,13 +127,43 @@ export default function ShutterRollPortfolio({
 
   const academic = portfolioData.academic || DEFAULT_PORTFOLIO_DATA.academic!;
   const { socials } = portfolioData;
+  const prologue = portfolioData.prologue;
+  const creds = portfolioData.credentials;
+
+  const tablePrints =
+    prologue?.tablePrints && prologue.tablePrints.length > 0
+      ? prologue.tablePrints
+      : TABLE_PRINTS;
+  const propOrnaments =
+    prologue?.propsOrnaments && prologue.propsOrnaments.length > 0
+      ? prologue.propsOrnaments
+      : PROPS;
+  const tableBgMedia = resolveMediaSlot(
+    prologue?.tableBgMedia || prologue?.tableBgImg || '/table.webp',
+    { alt: '', fit: 'cover' }
+  );
+  const portraitMedia = resolveMediaSlot(
+    prologue?.portraitMedia || prologue?.portraitImg || TARGET.src,
+    { alt: 'Chikal Documentation', fit: 'cover', focalX: 50, focalY: 24 }
+  );
+  const toeicMedia = resolveMediaSlot(
+    creds?.toeicMedia || creds?.toeicImg || '/images/optimized/cert-toeic.webp',
+    { alt: 'Sertifikat TOEIC 775', fit: 'contain' }
+  );
+  const bnspImages =
+    creds?.bnspImages && creds.bnspImages.length > 0
+      ? creds.bnspImages
+      : ['/images/optimized/cert-bnsp-front.webp', '/images/optimized/cert-bnsp-back.webp'];
+  const bnspMedia = resolveMediaSlot(
+    creds?.bnspMedia?.[0] || bnspImages[0],
+    { alt: 'Sertifikat BNSP', fit: 'contain' }
+  );
+
   const courseCertificates = (
     portfolioData.certifications && portfolioData.certifications.length > 0
       ? portfolioData.certifications
       : DEFAULT_PORTFOLIO_DATA.certifications || []
-  )
-    .filter((c) => c.id !== 'toeic-ets')
-    .slice(0, 4);
+  ).filter((c) => c.id !== 'toeic-ets');
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 1023px)');
@@ -412,7 +448,7 @@ export default function ShutterRollPortfolio({
         <div className="sr-loader" role="status" aria-label="Loading">
           <div className="sr-loader-in">
             <Matrix value={count} />
-            <p className="sr-loader-label">Chikal Nazmi · Roll 01</p>
+            <p className="sr-loader-label">{prologue?.preloaderLabel || 'Chikal Nazmi · Roll 01'}</p>
           </div>
         </div>
       )}
@@ -457,45 +493,58 @@ export default function ShutterRollPortfolio({
           {/* 1. Tabletop Hero Stage (Original Shutter Roll Polaroid Composition) */}
           <div className="sr-table">
             <div ref={far} className="sr-layer">
-              <img className="sr-felt" src="/table.webp" alt="" decoding="async" draggable={false} />
-              {PROPS.map((p, i) => (
-                <div
-                  key={`p${i}`}
-                  className="sr-prop"
-                  data-depth={p.d}
-                  style={
-                    {
-                      left: `${p.x}%`,
-                      top: `${p.y}%`,
-                      width: `calc(var(--u) * ${p.w})`,
-                      '--r': `${p.r}deg`,
-                      '--i': String(i + 3),
-                    } as React.CSSProperties
-                  }
-                >
-                  <img src={p.src} alt="" draggable={false} />
-                </div>
-              ))}
-              {TABLE_PRINTS.map((p, i) => (
-                <div
-                  key={i}
-                  className="sr-drop"
-                  data-depth={p.d}
-                  style={
-                    {
-                      left: `${p.x}%`,
-                      top: `${p.y}%`,
-                      width: `calc(var(--u) * ${p.w})`,
-                      '--r': `${p.r}deg`,
-                      '--i': String(i),
-                    } as React.CSSProperties
-                  }
-                >
-                  <div className="sr-print-in">
-                    <img src={p.src} alt="" draggable={false} />
+              <img
+                className="sr-felt"
+                src={tableBgMedia.url}
+                alt={tableBgMedia.alt || ''}
+                style={getMediaImgStyle(tableBgMedia)}
+                decoding="async"
+                draggable={false}
+              />
+              {propOrnaments.map((p, i) => {
+                const propMedia = resolveMediaSlot(p.media || p.src, { alt: p.alt || '', fit: 'contain' });
+                return (
+                  <div
+                    key={`p${i}`}
+                    className="sr-prop"
+                    data-depth={p.d}
+                    style={
+                      {
+                        left: `${p.x}%`,
+                        top: `${p.y}%`,
+                        width: `calc(var(--u) * ${p.w})`,
+                        '--r': `${p.r}deg`,
+                        '--i': String(i + 3),
+                      } as React.CSSProperties
+                    }
+                  >
+                    <img src={propMedia.url} alt={propMedia.alt || ''} draggable={false} />
                   </div>
-                </div>
-              ))}
+                );
+              })}
+              {tablePrints.map((p, i) => {
+                const printMedia = resolveMediaSlot(p.media || p.src, { alt: p.alt || '', fit: 'cover' });
+                return (
+                  <div
+                    key={i}
+                    className="sr-drop"
+                    data-depth={p.d}
+                    style={
+                      {
+                        left: `${p.x}%`,
+                        top: `${p.y}%`,
+                        width: `calc(var(--u) * ${p.w})`,
+                        '--r': `${p.r}deg`,
+                        '--i': String(i),
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div className="sr-print-in">
+                      <img src={printMedia.url} alt={printMedia.alt || ''} style={getMediaImgStyle(printMedia)} draggable={false} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Target Polaroid that zooms into the Portrait Background */}
@@ -514,8 +563,9 @@ export default function ShutterRollPortfolio({
                 <div ref={target} className="sr-target w-full h-full">
                   <div ref={targetFrame} className="sr-target-frame" aria-hidden="true" />
                   <img
-                    src={TARGET.src}
-                    alt="Chikal Documentation"
+                    src={portraitMedia.url}
+                    alt={portraitMedia.alt || 'Chikal Documentation'}
+                    style={getMediaImgStyle(portraitMedia)}
                     fetchPriority="high"
                     decoding="async"
                     draggable={false}
@@ -529,11 +579,11 @@ export default function ShutterRollPortfolio({
           {/* Left Bottom Hero Identity */}
           <div ref={words} className="sr-hero-copy">
             <h1 className="sr-headline font-serif">
-              <span>Chikal Nazmi</span>
-              <span className="editorial-italic">Mahira</span>
+              <span>{prologue?.headlineFirst || 'Chikal Nazmi'}</span>
+              <span className="editorial-italic">{prologue?.headlineSecond || 'Mahira'}</span>
             </h1>
             <p className="sr-role-line">
-              Business &amp; Data Analyst · Software Engineer · Creative Content Creator
+              {prologue?.roleLine || 'Business & Data Analyst · Software Engineer · Creative Content Creator'}
             </p>
           </div>
 
@@ -541,21 +591,22 @@ export default function ShutterRollPortfolio({
           <div ref={card} className="sr-card-wrap">
             <div className="sr-card">
               <p>
-                {lang === 'id'
-                  ? 'Lulusan D4 Sistem Informasi Bisnis Polinema yang memadukan analisis bisnis & data, rekayasa perangkat lunak, serta produksi konten kreatif.'
-                  : 'Business Information Systems graduate from Polinema combining business & data analysis, software engineering, and creative content production.'}
+                {prologue?.introText?.[lang] ||
+                  (lang === 'id'
+                    ? 'Lulusan D4 Sistem Informasi Bisnis Polinema yang memadukan analisis bisnis & data, rekayasa perangkat lunak, serta produksi konten kreatif.'
+                    : 'Business Information Systems graduate from Polinema combining business & data analysis, software engineering, and creative content production.')}
               </p>
               <div className="sr-card-actions">
                 <a
                   className="sr-btn"
-                  href="/chikal-nazmi-portfolio.pdf"
+                  href={prologue?.portfolioPdfUrl || '/chikal-nazmi-portfolio.pdf'}
                   download="Chikal_Nazmi_Mahira_Portfolio.pdf"
                 >
                   Download Portfolio PDF
                 </a>
                 <a
                   className="sr-btn sr-btn-outline"
-                  href="/chikal-nazmi-cv.pdf"
+                  href={prologue?.cvPdfUrl || '/chikal-nazmi-cv.pdf'}
                   download="Chikal_Nazmi_Mahira_CV.pdf"
                 >
                   Download CV PDF
@@ -611,8 +662,9 @@ export default function ShutterRollPortfolio({
           <div ref={bgLayer} className="sr-portrait-bg-layer" aria-hidden="true">
             <img
               ref={bgImg}
-              src="/portrait-bg.jpg"
+              src={portraitMedia.url}
               alt=""
+              style={getMediaImgStyle(portraitMedia)}
               decoding="async"
               draggable={false}
               className="sr-portrait-bg-img"
@@ -626,23 +678,31 @@ export default function ShutterRollPortfolio({
               <div className="sr-about-left">
                 <div className="text-center">
                   <span className="inline-block px-3 py-1 rounded-full bg-white/12 border border-white/25 backdrop-blur-md text-[10px] font-mono uppercase tracking-[0.24em] text-[#F8F5EF] mb-4">
-                    A LITTLE INTRODUCTION
+                    {prologue?.aboutBadge || 'A LITTLE INTRODUCTION'}
                   </span>
                   <h2 className="font-serif text-4xl xl:text-5xl text-[#F8F5EF] leading-[1.04] mb-4">
-                    Chikal Nazmi{' '}
-                    <span className="editorial-italic text-[#F2D5DC]">Mahira</span>
+                    {prologue?.aboutHeading ? (
+                      prologue.aboutHeading
+                    ) : (
+                      <>
+                        Chikal Nazmi{' '}
+                        <span className="editorial-italic text-[#F2D5DC]">Mahira</span>
+                      </>
+                    )}
                   </h2>
                   <div className="h-px w-14 bg-white/35 mx-auto mb-4" />
                 </div>
                 <p className="text-sm leading-relaxed text-[#F8F5EF]/90 mb-4">
-                  {lang === 'id'
-                    ? 'Saya lulusan D4 Sistem Informasi Bisnis Politeknik Negeri Malang dengan minat pada analisis bisnis, data, teknologi, kreativitas, dan komunikasi.'
-                    : 'I am a Business Information Systems graduate from Politeknik Negeri Malang with interests spanning business analysis, data, technology, creativity, and communication.'}
+                  {prologue?.aboutParagraphs?.[0]?.[lang] ||
+                    (lang === 'id'
+                      ? 'Saya lulusan D4 Sistem Informasi Bisnis Politeknik Negeri Malang dengan minat pada analisis bisnis, data, teknologi, kreativitas, dan komunikasi.'
+                      : 'I am a Business Information Systems graduate from Politeknik Negeri Malang with interests spanning business analysis, data, technology, creativity, and communication.')}
                 </p>
                 <p className="text-xs sm:text-sm leading-relaxed text-[#F8F5EF]/80">
-                  {lang === 'id'
-                    ? 'Melalui pengalaman magang rekayasa sistem, kepemimpinan kemitraan, dan membangun brand sendiri, saya senang mempelajari hal baru dan menghubungkan logika sistem dengan komunikasi yang efektif.'
-                    : 'Through software engineering, partnership leadership, and building an independent brand, I enjoy learning across disciplines and connecting structured systems with clear communication.'}
+                  {prologue?.aboutParagraphs?.[1]?.[lang] ||
+                    (lang === 'id'
+                      ? 'Melalui pengalaman magang rekayasa sistem, kepemimpinan kemitraan, dan membangun brand sendiri, saya senang mempelajari hal baru dan menghubungkan logika sistem dengan komunikasi yang efektif.'
+                      : 'Through software engineering, partnership leadership, and building an independent brand, I enjoy learning across disciplines and connecting structured systems with clear communication.')}
                 </p>
               </div>
 
@@ -657,14 +717,14 @@ export default function ShutterRollPortfolio({
                       EDUCATION · {academic.period}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-xs font-serif text-[#F8F5EF]">
-                      GPA 3.73
+                      {academic.gpaValue ? (academic.gpaValue.toUpperCase().startsWith('GPA') ? academic.gpaValue : `GPA ${academic.gpaValue}`) : 'GPA 3.73'}
                     </span>
                   </div>
                   <h3 className="font-serif text-2xl text-[#F8F5EF] leading-snug">
-                    D4 Sistem Informasi Bisnis
+                    {academic.degree || 'D4 Sistem Informasi Bisnis'}
                   </h3>
                   <p className="text-xs font-semibold text-[#F8F5EF]/80 mt-0.5">
-                    Politeknik Negeri Malang
+                    {academic.institution || 'Politeknik Negeri Malang'}
                   </p>
                 </div>
 
@@ -673,21 +733,22 @@ export default function ShutterRollPortfolio({
                   <button
                     type="button"
                     onClick={() =>
-                      onOpenImageViewer?.('Official TOEIC Certification', ['/images/optimized/cert-toeic.webp'])
+                      onOpenImageViewer?.(creds?.toeicSubtitle || 'Official TOEIC Certification', [toeicMedia.url])
                     }
                     className="group flex flex-col items-center text-center rounded-2xl bg-[#293326]/55 border border-white/25 hover:border-white/50 backdrop-blur-xl p-3.5 shadow-[0_16px_38px_rgba(12,16,12,0.32)] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
                   >
                     <div className="w-20 aspect-[3/4] rounded-lg overflow-hidden border border-white/30 bg-white/10 p-1 mb-2.5">
                       <img
-                        src="/images/optimized/cert-toeic.webp"
-                        alt="Sertifikat TOEIC 775"
+                        src={toeicMedia.url}
+                        alt={toeicMedia.alt || 'Sertifikat TOEIC 775'}
+                        style={getMediaImgStyle(toeicMedia)}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
                     <span className="font-serif text-base text-[#F8F5EF] leading-tight">
-                      TOEIC 775
+                      {creds?.toeicTitle || 'TOEIC 775'}
                     </span>
                     <span className="text-[10px] font-mono text-[#F2D5DC] mt-0.5">
                       {lang === 'id' ? 'Perbesar ↗' : 'Enlarge ↗'}
@@ -699,24 +760,25 @@ export default function ShutterRollPortfolio({
                     onClick={() =>
                       onOpenImageViewer?.(
                         lang === 'id'
-                          ? 'Sertifikasi Kompetensi BNSP'
-                          : 'BNSP Competency Certification',
-                        ['/images/optimized/cert-bnsp-front.webp', '/images/optimized/cert-bnsp-back.webp']
+                          ? creds?.bnspSubtitleId || 'Sertifikasi Kompetensi BNSP'
+                          : creds?.bnspSubtitleEn || 'BNSP Competency Certification',
+                        bnspImages
                       )
                     }
                     className="group flex flex-col items-center text-center rounded-2xl bg-[#293326]/55 border border-white/25 hover:border-white/50 backdrop-blur-xl p-3.5 shadow-[0_16px_38px_rgba(12,16,12,0.32)] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
                   >
                     <div className="w-20 aspect-[3/4] rounded-lg overflow-hidden border border-white/30 bg-white/10 p-1 mb-2.5">
                       <img
-                        src="/images/optimized/cert-bnsp-front.webp"
-                        alt="Sertifikat BNSP"
+                        src={bnspMedia.url}
+                        alt={bnspMedia.alt || 'Sertifikat BNSP'}
+                        style={getMediaImgStyle(bnspMedia)}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
                     <span className="font-serif text-base text-[#F8F5EF] leading-tight">
-                      BNSP
+                      {creds?.bnspTitle || 'BNSP'}
                     </span>
                     <span className="text-[10px] font-mono text-[#F2D5DC] mt-0.5">
                       {lang === 'id' ? 'Perbesar ↗' : 'Enlarge ↗'}
@@ -778,6 +840,7 @@ export default function ShutterRollPortfolio({
         onClose={() => setShowCertificates(false)}
         lang={lang}
         certificates={courseCertificates}
+        kicker={creds?.otherCertsKicker}
         onOpenImageViewer={onOpenImageViewer}
       />
     </div>

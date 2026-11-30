@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { PortfolioData, DEFAULT_PORTFOLIO_DATA } from '@/lib/portfolio-store';
+import { resolveMediaSlot, type MediaSlot } from '@/lib/media-utils';
 import { Language } from '@/lib/translations';
 import { toOptimizedAsset } from '@/components/film-preview/asset-utils';
 import {
@@ -14,15 +15,22 @@ interface FilmContactFooterProps {
   portfolioData: PortfolioData;
 }
 
-function formatWhatsAppUrl(rawNumber?: string, fallbackUrl?: string): string {
+function formatWhatsAppUrl(
+  rawNumber?: string,
+  fallbackUrl?: string,
+  customPrefill?: string
+): string | null {
   const digits = (rawNumber || '').replace(/\D/g, '');
   const message = encodeURIComponent(
-    "Hi Chikal! I found your portfolio and would love to connect with you."
+    customPrefill || 'Hi Chikal! I found your portfolio and would love to connect with you.'
   );
-  if (digits.length >= 8) {
+  if (digits.length >= 8 && digits !== '6281234567890') {
     return `https://wa.me/${digits}?text=${message}`;
   }
-  return fallbackUrl || `https://wa.me/?text=${message}`;
+  if (fallbackUrl && !fallbackUrl.includes('6281234567890') && fallbackUrl.startsWith('https://wa.me/')) {
+    return fallbackUrl;
+  }
+  return null;
 }
 
 export default function FilmContactFooter({
@@ -30,29 +38,47 @@ export default function FilmContactFooter({
   portfolioData,
 }: FilmContactFooterProps) {
   const { socials } = portfolioData;
+  const footerConfig = portfolioData.footer;
 
   // Gather unique authentic portfolio documentation across all sections for the tunnel
   const tunnelItems: TunnelMediaItem[] = useMemo(() => {
     const seen = new Set<string>();
     const list: TunnelMediaItem[] = [];
 
-    const push = (rawSrc: string | undefined, title: string, section: string) => {
-      const src = toOptimizedAsset(rawSrc);
+    const push = (
+      rawSrc: string | undefined,
+      title: string,
+      section: string,
+      customMedia?: MediaSlot
+    ) => {
+      const src = toOptimizedAsset(customMedia?.url || rawSrc);
       if (!src || seen.has(src)) return;
       seen.add(src);
       const isUiOrCert = /(?:proj-(?:netra|surveyku|jti|sales|digivla|yarnup|sosmed|video)|cert-|award-(?:edutalk-(?:1st|gold|idea|team)|bc-|def-cert)|org-.*-(?:cert|feed|story|desk))/i.test(
         src
       );
-      list.push({ src, title, section, fit: isUiOrCert ? 'contain' : 'cover' });
+      const fit = customMedia?.fit || (isUiOrCert ? 'contain' : 'cover');
+      const media = resolveMediaSlot(customMedia ? { ...customMedia, url: src } : src, {
+        alt: title,
+        fit,
+        focalX: 50,
+        focalY: fit === 'cover' ? 22 : 50,
+      });
+      list.push({ src, title, section, fit, media });
     };
 
     // 1. Portrait & Graduation Highlights (natural 4:5 / 3:4 fit)
     push(portfolioData.hero?.avatarImg || '/images/optimized/about-portrait.webp', 'Chikal Nazmi', 'Intro');
-    push('/images/optimized/portrait-formal.webp', 'Chikal Nazmi Mahira', 'Portrait');
-    push('/images/optimized/grad-stairs.webp', 'Polinema Graduation', 'Milestone');
-    push('/images/optimized/grad-bouquet.webp', 'Graduation Bouquet', 'Milestone');
-    push('/images/optimized/hero-almamater.webp', 'Politeknik Negeri Malang', 'Portrait');
-    push('/images/optimized/personal-blazer.webp', 'Personal Portrait', 'Milestone');
+    const customPortraits = footerConfig?.portraitImages;
+    if (customPortraits && customPortraits.length > 0) {
+      customPortraits.forEach((src, i) => push(src, `Portrait #${i + 1}`, 'Portrait'));
+    } else {
+      push('/images/optimized/portrait-formal.webp', 'Chikal Nazmi Mahira', 'Portrait');
+      push('/images/optimized/grad-stairs.webp', 'Polinema Graduation', 'Milestone');
+      push('/images/optimized/grad-bouquet.webp', 'Graduation Bouquet', 'Milestone');
+      push('/images/optimized/hero-almamater.webp', 'Politeknik Negeri Malang', 'Portrait');
+      push('/images/optimized/personal-blazer.webp', 'Personal Portrait', 'Milestone');
+    }
 
     // 2. Work Experiences (Activity & Outlet Photography)
     for (const exp of portfolioData.experiences || DEFAULT_PORTFOLIO_DATA.experiences || []) {
@@ -74,24 +100,33 @@ export default function FilmContactFooter({
     }
 
     // 5. Fallback / Additional Portrait & Activity Frames
-    const extraPublic = [
-      { src: '/images/optimized/work-manikarumi-1.webp', title: 'Manikarumi Display' },
-      { src: '/images/optimized/work-yarnup-1.webp', title: 'YarnUp! Studio' },
-      { src: '/images/optimized/work-digivla-1.webp', title: 'PT Digivla' },
-      { src: '/images/optimized/work-duasisi-1.webp', title: 'Dua Sisi Laundry' },
-      { src: '/images/optimized/proj-jti-3.webp', title: 'JTI Polinema' },
-      { src: '/images/optimized/proj-surveyku-3.webp', title: 'SurveyKu Team' },
-      { src: '/images/optimized/org-hmti-podium2.webp', title: 'HMTI Polinema' },
-      { src: '/images/optimized/org-mengajar-class.webp', title: 'Polinema Mengajar' },
-    ];
-    for (const item of extraPublic) {
-      push(item.src, item.title, 'Archive');
+    const customExtra = footerConfig?.extraGalleryImages;
+    if (customExtra && customExtra.length > 0) {
+      customExtra.forEach((src, i) => push(src, `Archive #${i + 1}`, 'Archive'));
+    } else {
+      const extraPublic = [
+        { src: '/images/optimized/work-manikarumi-1.webp', title: 'Manikarumi Display' },
+        { src: '/images/optimized/work-yarnup-1.webp', title: 'YarnUp! Studio' },
+        { src: '/images/optimized/work-digivla-1.webp', title: 'PT Digivla' },
+        { src: '/images/optimized/work-duasisi-1.webp', title: 'Dua Sisi Laundry' },
+        { src: '/images/optimized/proj-jti-3.webp', title: 'JTI Polinema' },
+        { src: '/images/optimized/proj-surveyku-3.webp', title: 'SurveyKu Team' },
+        { src: '/images/optimized/org-hmti-podium2.webp', title: 'HMTI Polinema' },
+        { src: '/images/optimized/org-mengajar-class.webp', title: 'Polinema Mengajar' },
+      ];
+      for (const item of extraPublic) {
+        push(item.src, item.title, 'Archive');
+      }
     }
 
     return list.slice(0, 20);
-  }, [portfolioData]);
+  }, [footerConfig?.extraGalleryImages, footerConfig?.portraitImages, portfolioData]);
 
-  const whatsappHref = formatWhatsAppUrl(socials.whatsappNumber, socials.whatsapp);
+  const whatsappHref = formatWhatsAppUrl(
+    socials.whatsappNumber,
+    socials.whatsapp,
+    footerConfig?.whatsappPrefill
+  );
 
   // Only render social links that have valid configured URLs (no fictitious links)
   const socialLinks = [
@@ -128,7 +163,7 @@ export default function FilmContactFooter({
     },
     {
       label: 'Substack',
-      href: 'https://substack.com/@chikalnazmi',
+      href: footerConfig?.substackUrl ?? 'https://substack.com/@chikalnazmi',
       icon: (
         <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-[1.75]" aria-hidden="true">
           <path d="M5 4h14M5 8h14M5 12h14v8l-7-4-7 4v-8z" strokeLinecap="round" strokeLinejoin="round" />
@@ -175,48 +210,60 @@ export default function FilmContactFooter({
   return (
     <PerspectiveTunnelSection
       items={tunnelItems}
-      tunnelLabel={lang === 'id' ? 'Kisah yang Terus Berlanjut' : 'The Story Continues'}
-      tunnelTitle="Every story has a beginning, but this one is still unfolding."
+      tunnelLabel={
+        footerConfig?.tunnelTitle?.[lang] ||
+        (lang === 'id' ? 'Kisah yang Terus Berlanjut' : 'The Story Continues')
+      }
+      tunnelTitle={
+        footerConfig?.tunnelSubtitle ||
+        'Every story has a beginning, but this one is still unfolding.'
+      }
       tunnelHint={
         lang === 'id' ? 'Gulir untuk melintasi arsip' : 'Scroll to travel through the archive'
       }
     >
       {/* Centered Typography */}
       <h2 className="font-serif text-4xl sm:text-6xl md:text-7xl tracking-tight text-[#F8F5EF] leading-[1.02] mb-5">
-        CONNECT{' '}
-        <span className="editorial-italic text-[#F2D5DC]">WITH ME</span>
+        {footerConfig?.connectKicker || (
+          <>
+            CONNECT <span className="editorial-italic text-[#F2D5DC]">WITH ME</span>
+          </>
+        )}
       </h2>
 
       <p className="max-w-xl text-sm sm:text-base text-[#F8F5EF]/85 leading-relaxed mb-8">
-        {lang === 'id'
-          ? 'Punya ide proyek, ingin berkolaborasi, atau sekadar menyapa? Saya selalu terbuka untuk berdiskusi.'
-          : "Have a project in mind, want to collaborate, or simply say hello? I'd love to hear from you."}
+        {footerConfig?.connectDesc?.[lang] ||
+          (lang === 'id'
+            ? 'Punya ide proyek, ingin berkolaborasi, atau sekadar menyapa? Saya selalu terbuka untuk berdiskusi.'
+            : "Have a project in mind, want to collaborate, or simply say hello? I'd love to hear from you.")}
       </p>
 
-      {/* Primary WhatsApp Glass CTA */}
-      <a
-        href={whatsappHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-white/35 bg-white/15 px-8 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#F8F5EF] backdrop-blur-xl shadow-[0_18px_45px_rgba(12,16,12,0.38),inset_0_1px_0_rgba(255,255,255,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:border-white/55"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-1/2 -translate-x-[140%] -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[260%]"
-        />
-        <svg
-          viewBox="0 0 24 24"
-          className="h-4 w-4 fill-none stroke-current stroke-[1.8]"
-          aria-hidden="true"
+      {/* Primary WhatsApp Glass CTA (rendered only when a valid WhatsApp number is configured) */}
+      {whatsappHref && (
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-white/35 bg-white/15 px-8 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#F8F5EF] backdrop-blur-xl shadow-[0_18px_45px_rgba(12,16,12,0.38),inset_0_1px_0_rgba(255,255,255,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/25 hover:border-white/55"
         >
-          <path
-            d="M20 11.5a8 8 0 0 1-11.8 7L4 19.5l1.1-4A8 8 0 1 1 20 11.5z"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-1/2 -translate-x-[140%] -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[260%]"
           />
-        </svg>
-        <span>LET&apos;S TALK ON WHATSAPP</span>
-      </a>
+          <svg
+            viewBox="0 0 24 24"
+            className="h-4 w-4 fill-none stroke-current stroke-[1.8]"
+            aria-hidden="true"
+          >
+            <path
+              d="M20 11.5a8 8 0 0 1-11.8 7L4 19.5l1.1-4A8 8 0 1 1 20 11.5z"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>LET&apos;S TALK ON WHATSAPP</span>
+        </a>
+      )}
 
       {/* Social Media Connections */}
       <div className="mt-9 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 max-w-2xl">
@@ -237,11 +284,11 @@ export default function FilmContactFooter({
       {/* Personal Sign-Off & Footer */}
       <div className="mt-10 pt-6 border-t border-white/15 w-full max-w-2xl flex flex-col items-center gap-3">
         <p className="font-serif italic text-base sm:text-lg text-[#F2D5DC]/95">
-          &ldquo;Thanks for making it all the way here. Hope our paths cross soon!&rdquo;
+          &ldquo;{footerConfig?.signOff || 'Thanks for making it all the way here. Hope our paths cross soon!'}&rdquo;
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#F8F5EF]/70 font-mono">
-          <span>© {new Date().getFullYear()} Chikal Nazmi Mahira</span>
+          <span>© {new Date().getFullYear()} {footerConfig?.copyrightName || 'Chikal Nazmi Mahira'}</span>
           <button
             type="button"
             onClick={scrollToTop}

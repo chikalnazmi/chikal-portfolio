@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import { PortfolioData, DEFAULT_PORTFOLIO_DATA } from '@/lib/portfolio-store';
+import { resolveMediaSlot } from '@/lib/media-utils';
 import { Language } from '@/lib/translations';
 import { toOptimizedAsset } from '@/components/film-preview/asset-utils';
 import type { OpenImageViewerFn } from '@/components/film-preview/GlobalImageViewer';
@@ -35,39 +36,41 @@ export default function WorkExperienceSection({
   );
 
   const timelineItems: TimelineEntry[] = useMemo(() => {
-    const digivla = experiences.find((e) => e.id === 'digivla-intern');
-    const manikarumi = experiences.find((e) => e.id === 'manikarumi-pr');
-    const yarnup = experiences.find((e) => e.id === 'yarnup-brand');
+    const sorted = [...experiences].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
-    const ordered = [digivla, manikarumi, yarnup].filter(Boolean);
-    const remaining = experiences.filter(
-      (e) => e.id !== 'digivla-intern' && e.id !== 'manikarumi-pr' && e.id !== 'yarnup-brand'
-    );
-    const list = [...ordered, ...remaining];
-
-    return list.map((exp) => ({
-      id: exp!.id,
-      period: exp!.period,
-      role:
-        exp!.id === 'digivla-intern'
+    return sorted.map((exp) => {
+      const media = resolveMediaSlot(
+        exp.media || toOptimizedAsset(exp.image) || '/9.webp',
+        { alt: exp.title, fit: 'contain' }
+      );
+      const defaultRole =
+        exp.id === 'digivla-intern'
           ? 'Software Engineer Intern'
-          : exp!.id === 'manikarumi-pr'
+          : exp.id === 'manikarumi-pr'
             ? 'Project Manager / PR Lead'
-            : exp!.id === 'yarnup-brand'
+            : exp.id === 'yarnup-brand'
               ? 'Founder'
-              : exp!.title,
-      organization:
-        exp!.id === 'digivla-intern'
+              : exp.title;
+      const defaultOrg =
+        exp.id === 'digivla-intern'
           ? 'PT Digivla Indonesia'
-          : exp!.id === 'manikarumi-pr'
+          : exp.id === 'manikarumi-pr'
             ? 'Manikarumi.id'
-            : exp!.id === 'yarnup-brand'
+            : exp.id === 'yarnup-brand'
               ? 'YarnUp!'
-              : exp!.category || exp!.tag,
-      summary: exp!.summary,
-      image: toOptimizedAsset(exp!.image) || '/9.webp',
-      imageAlt: exp!.title,
-    }));
+              : exp.category || exp.tag;
+
+      return {
+        id: exp.id,
+        period: exp.period,
+        role: exp.role || defaultRole,
+        organization: exp.organization || defaultOrg,
+        summary: exp.summary,
+        image: media.url,
+        imageAlt: media.alt || exp.title,
+        imageMedia: media,
+      };
+    });
   }, [experiences]);
 
   const { scrollYProgress } = useScroll({

@@ -1,6 +1,13 @@
 // src/lib/portfolio-store.ts
 // Centralized portfolio state store with localStorage persistence and Supabase integration readiness
 
+import type { MediaSlot } from './media-utils';
+
+export interface LocalizedText {
+  id: string;
+  en: string;
+}
+
 export interface SocialLinks {
   email: string;
   whatsapp: string;
@@ -55,6 +62,12 @@ export interface ProjectDoc {
   newsLinkLabel?: string;
   newsPublisher?: string;
   newsThumbnail?: string;
+  role?: string;
+  organization?: string;
+  sectionCategory?: string;
+  order?: number;
+  media?: MediaSlot;
+  extraMedia?: MediaSlot[];
 }
 
 export interface AwardItem {
@@ -74,6 +87,9 @@ export interface AwardItem {
   linkLabel?: string;
   videoLink?: string;
   videoLinkLabel?: string;
+  order?: number;
+  certMedia?: MediaSlot;
+  eventMedia?: MediaSlot;
 }
 
 export interface OrganizationItem {
@@ -87,6 +103,8 @@ export interface OrganizationItem {
   images: string[];
   link?: string;
   linkLabel?: string;
+  order?: number;
+  mediaSlots?: MediaSlot[];
 }
 
 export interface HeroContent {
@@ -148,11 +166,114 @@ export interface CertificationItem {
   desc: string;
   link?: string;
   linkLabel?: string;
+  order?: number;
+  media?: MediaSlot;
+}
+
+export interface ProloguePolaroid {
+  src: string;
+  alt?: string;
+  x: number;
+  y: number;
+  w: number;
+  r: number;
+  d: number;
+  media?: MediaSlot;
+}
+
+export interface PrologueOrnament {
+  src: string;
+  alt?: string;
+  x: number;
+  y: number;
+  w: number;
+  r: number;
+  d: number;
+  media?: MediaSlot;
+}
+
+export interface PrologueContent {
+  preloaderLabel?: string;
+  headlineFirst?: string;
+  headlineSecond?: string;
+  roleLine?: string;
+  introText?: LocalizedText;
+  portfolioPdfUrl?: string;
+  cvPdfUrl?: string;
+  tableBgImg?: string;
+  tableBgMedia?: MediaSlot;
+  portraitImg?: string;
+  portraitMedia?: MediaSlot;
+  tablePrints?: ProloguePolaroid[];
+  propsOrnaments?: PrologueOrnament[];
+  aboutBadge?: string;
+  aboutHeading?: string;
+  aboutParagraphs?: LocalizedText[];
+}
+
+export interface CredentialHighlight {
+  toeicTitle?: string;
+  toeicSubtitle?: string;
+  toeicImg?: string;
+  toeicMedia?: MediaSlot;
+  bnspTitle?: string;
+  bnspSubtitleId?: string;
+  bnspSubtitleEn?: string;
+  bnspImages?: string[];
+  bnspMedia?: MediaSlot[];
+  otherCertsKicker?: string;
+}
+
+export interface EditorialTransitionPhoto {
+  src: string;
+  alt?: string;
+  media?: MediaSlot;
+}
+
+export interface EditorialTransitionContent {
+  kicker?: string;
+  title?: LocalizedText;
+  photos?: EditorialTransitionPhoto[];
+}
+
+export interface HobbyConstellationItem {
+  id: string;
+  title: LocalizedText;
+  desc: LocalizedText;
+  category: string;
+  tags: string[];
+  image: string;
+  media?: MediaSlot;
+  order?: number;
+}
+
+export interface HobbiesContent {
+  kicker?: string;
+  subtitle?: string;
+  intro?: LocalizedText;
+  items?: HobbyConstellationItem[];
+}
+
+export interface FooterContent {
+  tunnelTitle?: LocalizedText;
+  tunnelSubtitle?: string;
+  connectKicker?: string;
+  connectDesc?: LocalizedText;
+  whatsappPrefill?: string;
+  substackUrl?: string;
+  signOff?: string;
+  copyrightName?: string;
+  portraitImages?: string[];
+  extraGalleryImages?: string[];
+  mediaSlots?: Record<string, MediaSlot>;
 }
 
 export interface PortfolioData {
   hero: HeroContent;
+  prologue?: PrologueContent;
   academic?: AcademicDegree;
+  credentials?: CredentialHighlight;
+  editorialTransition?: EditorialTransitionContent;
   socials: SocialLinks;
   creatorAccounts: Record<string, CreatorAccount>;
   experiences?: ProjectDoc[];
@@ -161,6 +282,9 @@ export interface PortfolioData {
   organizations?: OrganizationItem[];
   skills?: SkillCategory[];
   certifications?: CertificationItem[];
+  hobbies?: HobbiesContent;
+  footer?: FooterContent;
+  mediaFocus?: Record<string, MediaSlot>;
 }
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
@@ -186,8 +310,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   },
   socials: {
     email: 'chikalnazmi@gmail.com',
-    whatsappNumber: '6281234567890',
-    whatsapp: 'https://wa.me/6281234567890?text=Halo%20Chikal,%20saya%20tertarik%20berdiskusi%20mengenai%20peluang%20kerjasama.',
+    whatsappNumber: '',
+    whatsapp: '',
     linkedin: 'https://linkedin.com/in/chikalnazmi',
     instagram: 'https://instagram.com/chikalnazmi',
     tiktok: 'https://www.tiktok.com/@chikalnazmi',
@@ -592,12 +716,12 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     degree: 'Sarjana Terapan Sistem Informasi Bisnis (D4 SIB)',
     institution: 'Jurusan Teknologi Informasi — Politeknik Negeri Malang',
     gpaTitle: 'Academic Standing',
-    gpaValue: 'IPK Memuaskan / Cum Laude Honor',
+    gpaValue: '3.73',
     toeicTitle: 'Global English Proficiency',
     toeicScore: '775',
     toeicLevel: 'Working Proficiency',
     description: 'Mengombinasikan tata kelola proses bisnis hulu-ke-hilir, pemodelan data relasional, serta strategi penetrasi pasar dengan kemampuan komunikasi bahasa Inggris standar multinasional.',
-    images: ['/11.png', '/12.png', '/16.png'],
+    images: ['/11.webp', '/12.webp', '/16.webp'],
   },
   skills: [
     {
@@ -866,6 +990,12 @@ export function containsDangerousPortfolioUrl(payload: Partial<PortfolioData>): 
     if (!c) continue;
     candidates.push(c.link);
   }
+  if (payload.prologue) {
+    candidates.push(payload.prologue.portfolioPdfUrl, payload.prologue.cvPdfUrl);
+  }
+  if (payload.footer) {
+    candidates.push(payload.footer.substackUrl);
+  }
   return candidates.some((u) => isDangerousUrl(u));
 }
 
@@ -897,13 +1027,30 @@ export function cleanPortfolioData(raw?: Partial<PortfolioData> | null): Portfol
     }));
 
   const rawSocials = raw.socials ? { ...DEFAULT_PORTFOLIO_DATA.socials, ...raw.socials } : DEFAULT_PORTFOLIO_DATA.socials;
+  const cleanWaNumber =
+    rawSocials.whatsappNumber && rawSocials.whatsappNumber.replace(/\D/g, '') !== '6281234567890'
+      ? rawSocials.whatsappNumber
+      : '';
+  const cleanWaUrl =
+    rawSocials.whatsapp && !rawSocials.whatsapp.includes('6281234567890')
+      ? sanitizeSafeUrl(rawSocials.whatsapp)
+      : '';
 
   return {
+    ...raw,
     hero: raw.hero ? { ...DEFAULT_PORTFOLIO_DATA.hero, ...raw.hero } : DEFAULT_PORTFOLIO_DATA.hero,
+    prologue: raw.prologue
+      ? {
+          ...raw.prologue,
+          portfolioPdfUrl: raw.prologue.portfolioPdfUrl ? sanitizeSafeUrl(raw.prologue.portfolioPdfUrl) : raw.prologue.portfolioPdfUrl,
+          cvPdfUrl: raw.prologue.cvPdfUrl ? sanitizeSafeUrl(raw.prologue.cvPdfUrl) : raw.prologue.cvPdfUrl,
+        }
+      : undefined,
     academic: raw.academic || DEFAULT_PORTFOLIO_DATA.academic,
     socials: {
       ...rawSocials,
-      whatsapp: sanitizeSafeUrl(rawSocials.whatsapp),
+      whatsappNumber: cleanWaNumber,
+      whatsapp: cleanWaUrl,
       linkedin: sanitizeSafeUrl(rawSocials.linkedin),
       instagram: sanitizeSafeUrl(rawSocials.instagram),
       tiktok: sanitizeSafeUrl(rawSocials.tiktok),
@@ -928,25 +1075,20 @@ export function cleanPortfolioData(raw?: Partial<PortfolioData> | null): Portfol
       ...c,
       link: sanitizeSafeUrl(c.link),
     })),
+    footer: raw.footer
+      ? {
+          ...raw.footer,
+          substackUrl: raw.footer.substackUrl ? sanitizeSafeUrl(raw.footer.substackUrl) : raw.footer.substackUrl,
+        }
+      : undefined,
   };
 }
 
 /**
- * Synchronously returns current active in-memory portfolio data.
- * Checks localStorage on the client for persistent changes across reloads.
+ * Synchronously returns current active in-memory portfolio data without reading localStorage,
+ * ensuring SSR and initial client hydration render identical output.
  */
 export function getPortfolioData(): PortfolioData {
-  if (typeof window !== 'undefined' && activePortfolioData === DEFAULT_PORTFOLIO_DATA) {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && typeof parsed === 'object') {
-          activePortfolioData = cleanPortfolioData(parsed);
-        }
-      }
-    } catch {}
-  }
   return activePortfolioData;
 }
 
@@ -1274,6 +1416,97 @@ export async function savePortfolioData(data: PortfolioData): Promise<SaveResult
       error: err?.message || 'Gagal tersambung ke database Supabase Cloud.',
     };
   }
+}
+
+export interface DraftStatusResponse {
+  data: PortfolioData;
+  hasDraft: boolean;
+  hasBackup: boolean;
+  draftUpdatedAt: string | null;
+  liveUpdatedAt: string | null;
+  backupUpdatedAt: string | null;
+}
+
+export async function fetchPortfolioDraftFromSupabase(): Promise<DraftStatusResponse | null> {
+  if (typeof window === 'undefined') return null;
+  try {
+    const res = await fetch('/api/portfolio?scope=draft', {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json?.data) return null;
+    return {
+      data: cleanPortfolioData(json.data),
+      hasDraft: Boolean(json.hasDraft),
+      hasBackup: Boolean(json.hasBackup),
+      draftUpdatedAt: json.draftUpdatedAt || null,
+      liveUpdatedAt: json.liveUpdatedAt || null,
+      backupUpdatedAt: json.backupUpdatedAt || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function postPortfolioAction(
+  mode: 'draft' | 'publish' | 'discard' | 'restore_backup',
+  data?: PortfolioData
+): Promise<SaveResult> {
+  if (typeof window === 'undefined') return { success: false };
+  try {
+    const payload = data ? cleanPortfolioData(await sanitizeAndUploadAllImages(data)) : undefined;
+    const res = await fetch('/api/portfolio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, data: payload }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 403) {
+      return {
+        success: false,
+        unauthorized: true,
+        error: json.error || 'Sesi admin berakhir atau belum login. Silakan login kembali.',
+      };
+    }
+    if (!res.ok || !json.success) {
+      return {
+        success: false,
+        error: json.error || `Server responded with status ${res.status}`,
+      };
+    }
+    const cleanedResult = json.data ? cleanPortfolioData(json.data) : payload;
+    if (mode === 'publish' || mode === 'restore_backup') {
+      if (cleanedResult) setPortfolioDataLocally(cleanedResult);
+    }
+    return {
+      success: true,
+      data: cleanedResult,
+      message: json.message,
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Gagal terhubung ke server.',
+    };
+  }
+}
+
+export function savePortfolioDraft(data: PortfolioData): Promise<SaveResult> {
+  return postPortfolioAction('draft', data);
+}
+
+export function publishPortfolioData(data: PortfolioData): Promise<SaveResult> {
+  return postPortfolioAction('publish', data);
+}
+
+export function discardPortfolioDraft(): Promise<SaveResult> {
+  return postPortfolioAction('discard');
+}
+
+export function restorePortfolioBackup(): Promise<SaveResult> {
+  return postPortfolioAction('restore_backup');
 }
 
 /**

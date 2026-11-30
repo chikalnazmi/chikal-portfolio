@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ProjectCard } from '@/components/ui/project-card';
 import { PortfolioData, DEFAULT_PORTFOLIO_DATA } from '@/lib/portfolio-store';
+import { resolveMediaSlot, type MediaSlot } from '@/lib/media-utils';
 import { Language } from '@/lib/translations';
 import { toOptimizedAsset } from '@/components/film-preview/asset-utils';
 import type { OpenImageViewerFn } from '@/components/film-preview/GlobalImageViewer';
@@ -27,6 +28,7 @@ interface ShowcaseProject {
   tags: string[];
   tools: string[];
   images: string[];
+  primaryMedia?: MediaSlot;
   link?: string;
   linkLabel?: string;
 }
@@ -41,6 +43,10 @@ const CATEGORY_META: Record<
 };
 
 const CATEGORY_ORDER: ProjectCategory[] = ['it', 'data', 'social'];
+
+function isContainImage(src: string): boolean {
+  return /proj-(netra|surveyku|jti|sales|digivla|yarnup|sosmed|video)|award-|cert-/i.test(src);
+}
 
 export default function ProjectsFolderSection({
   lang,
@@ -79,15 +85,37 @@ export default function ProjectsFolderSection({
   // Unified list of all real projects across IT, Data, and Business & Social Media (no duplicates)
   const allProjects: ShowcaseProject[] = useMemo(() => {
     const list: ShowcaseProject[] = [];
+    const seenIds = new Set<string>();
 
-    // 1. IT Projects
+    const inferBucket = (p: (typeof projects)[number]): ProjectCategory => {
+      if (p.sectionCategory === 'it' || p.sectionCategory === 'data' || p.sectionCategory === 'social') {
+        return p.sectionCategory;
+      }
+      if (p.id === 'sales-dashboard' || /\bdata\b|analytics|power bi|looker/i.test(`${p.category} ${p.tag}`)) {
+        return 'data';
+      }
+      if (
+        p.id === 'bpc-canvas' ||
+        p.id === 'creative-campaign' ||
+        /social|marketing|brand|campaign|business/i.test(`${p.category} ${p.tag}`)
+      ) {
+        return 'social';
+      }
+      return 'it';
+    };
+
+    // 1. Featured Software Engineering internship project
     const digivla = experiences.find((e) => e.id === 'digivla-intern');
     if (digivla) {
+      seenIds.add(digivla.id);
       list.push({
         id: digivla.id,
         bucket: 'it',
-        title: 'Sistem Manajemen Koran — PT Digivla Indonesia',
-        role: 'Software Engineer Intern',
+        title:
+          digivla.organization && digivla.title
+            ? `${digivla.title} — ${digivla.organization}`
+            : 'Sistem Manajemen Koran — PT Digivla Indonesia',
+        role: digivla.role || 'Software Engineer Intern',
         category: digivla.tag || 'Software & Data Systems',
         period: digivla.period,
         summary: digivla.summary,
@@ -95,7 +123,7 @@ export default function ProjectsFolderSection({
         tools: digivla.tools || [],
         images: Array.from(
           new Set(
-            [digivla.image || '/9.webp', ...(digivla.extraImages || []), '/10.webp']
+            [digivla.media?.url || digivla.image || '/9.webp', ...(digivla.extraImages || []), '/10.webp']
               .filter(Boolean)
               .map(toOptimizedAsset)
           )
@@ -105,179 +133,106 @@ export default function ProjectsFolderSection({
       });
     }
 
-    for (const id of ['surveyku', 'jti-certify', 'media-monitor']) {
-      const p = projects.find((item) => item.id === id);
-      if (!p) continue;
+    // 2. Dynamic projects from PortfolioData (sorted by optional order)
+    const sortedProjects = [...projects].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    for (const p of sortedProjects) {
+      if (!p?.id || seenIds.has(p.id)) continue;
+      seenIds.add(p.id);
+      const bucket = inferBucket(p);
+      const fallbackImg = bucket === 'data' ? '/14.webp' : bucket === 'social' ? '/12.webp' : '/15.webp';
+      const primaryMedia = resolveMediaSlot(
+        p.media || toOptimizedAsset(p.image) || fallbackImg,
+        { alt: p.title, fit: isContainImage(p.image || fallbackImg) ? 'contain' : 'cover' }
+      );
       list.push({
         id: p.id,
-        bucket: 'it',
+        bucket,
         title: p.title,
-        role: p.category || 'Developer & Analyst',
+        role: p.role || p.category || (bucket === 'data' ? 'Data & Business Analyst' : 'Developer & Analyst'),
         category: p.tag || p.category,
         period: p.period,
         summary: p.summary,
         tags: (p.results || []).slice(0, 4),
         tools: p.tools || [],
         images: Array.from(
-          new Set([p.image || '/15.webp', ...(p.extraImages || [])].filter(Boolean).map(toOptimizedAsset))
+          new Set([primaryMedia.url, ...(p.extraImages || [])].filter(Boolean).map(toOptimizedAsset))
         ),
+        primaryMedia,
         link: p.link,
         linkLabel: p.linkLabel,
       });
     }
 
-    // 2. Data Projects (1 dedicated Data & Business Analytics project)
-    const salesDash = projects.find((item) => item.id === 'sales-dashboard');
-    if (salesDash) {
-      list.push({
-        id: salesDash.id,
-        bucket: 'data',
-        title: salesDash.title,
-        role: salesDash.category || 'Data & Business Analyst',
-        category: salesDash.tag || salesDash.category,
-        period: salesDash.period,
-        summary: salesDash.summary,
-        tags: (salesDash.results || []).slice(0, 4),
-        tools: salesDash.tools || [],
-        images: Array.from(
-          new Set([salesDash.image || '/14.webp', ...(salesDash.extraImages || [])].filter(Boolean).map(toOptimizedAsset))
-        ),
-        link: salesDash.link,
-        linkLabel: salesDash.linkLabel,
-      });
-    }
-
-    // 3. Business & Social Media Projects
+    // 3. Business & Social Media Creator Accounts
     const creator = portfolioData.creatorAccounts || DEFAULT_PORTFOLIO_DATA.creatorAccounts;
-    list.push(
+    const creatorEntries: Array<{
+      key: string;
+      acc: (typeof creator)[string] | undefined;
+      role: string;
+      period: string;
+      extraTags: string[];
+      tools: string[];
+      fallbacks: string[];
+    }> = [
       {
-        id: 'yarnup',
-        bucket: 'social',
-        title: creator.yarnup.name,
+        key: 'yarnup',
+        acc: creator.yarnup,
         role: 'Founder & Content Creator',
-        category: creator.yarnup.handle,
         period: '2024 - Sekarang',
-        summary: creator.yarnup.centerDesc,
-        tags: [creator.yarnup.stats, 'Creative Direction', 'Catalog Shoot'].filter(Boolean),
+        extraTags: ['Creative Direction', 'Catalog Shoot'],
         tools: ['Instagram', 'TikTok Shop'],
-        images: Array.from(
-          new Set(
-            [
-              '/5.webp',
-              '/6.webp',
-              creator.yarnup.centerImg,
-              creator.yarnup.leftPhoneImg,
-              creator.yarnup.rightPhoneImg,
-            ]
-              .filter(Boolean)
-              .map(toOptimizedAsset)
-          )
-        ),
-        link: creator.yarnup.link,
-        linkLabel:
-          lang === 'id' ? `Buka ${creator.yarnup.handle} ↗` : `Open ${creator.yarnup.handle} ↗`,
+        fallbacks: ['/5.webp', '/6.webp'],
       },
       {
-        id: 'manikarumi',
-        bucket: 'social',
-        title: creator.manikarumi.name,
+        key: 'manikarumi',
+        acc: creator.manikarumi,
         role: 'Public Relations & Social Media',
-        category: creator.manikarumi.handle,
         period: '2024 - Sekarang',
-        summary: creator.manikarumi.centerDesc,
-        tags: [creator.manikarumi.stats, 'Event Partnerships', 'Visual Docs'].filter(Boolean),
+        extraTags: ['Event Partnerships', 'Visual Docs'],
         tools: ['Instagram', 'TikTok'],
-        images: Array.from(
-          new Set(
-            [
-              '/7.webp',
-              '/8.webp',
-              creator.manikarumi.centerImg,
-              creator.manikarumi.leftPhoneImg,
-              creator.manikarumi.rightPhoneImg,
-            ]
-              .filter(Boolean)
-              .map(toOptimizedAsset)
-          )
-        ),
-        link: creator.manikarumi.link,
-        linkLabel:
-          lang === 'id'
-            ? `Buka ${creator.manikarumi.handle} ↗`
-            : `Open ${creator.manikarumi.handle} ↗`,
+        fallbacks: ['/7.webp', '/8.webp'],
       },
       {
-        id: 'personal',
-        bucket: 'social',
-        title: creator.personal.name,
+        key: 'personal',
+        acc: creator.personal,
         role: 'Content Creator & Storyteller',
-        category: creator.personal.handle,
         period: '2023 - Sekarang',
-        summary: creator.personal.centerDesc,
-        tags: [creator.personal.stats, 'Lifestyle Vlogging', 'Storytelling'].filter(Boolean),
+        extraTags: ['Lifestyle Vlogging', 'Storytelling'],
         tools: ['Instagram Reels', 'TikTok', 'YouTube'],
-        images: Array.from(
-          new Set(
-            [
-              '/1.webp',
-              '/2.webp',
-              creator.personal.centerImg,
-              creator.personal.leftPhoneImg,
-              creator.personal.rightPhoneImg,
-            ]
-              .filter(Boolean)
-              .map(toOptimizedAsset)
-          )
-        ),
-        link: creator.personal.link,
-        linkLabel:
-          lang === 'id'
-            ? `Buka ${creator.personal.handle} ↗`
-            : `Open ${creator.personal.handle} ↗`,
+        fallbacks: ['/1.webp', '/2.webp'],
       },
       {
-        id: 'duasisi',
-        bucket: 'social',
-        title: creator.duasisi.name,
+        key: 'duasisi',
+        acc: creator.duasisi,
         role: 'Digital Marketing & Operations',
-        category: creator.duasisi.handle,
         period: '2024 - Sekarang',
-        summary: creator.duasisi.centerDesc,
-        tags: [creator.duasisi.stats, 'Brand Growth', 'Content Planning'].filter(Boolean),
+        extraTags: ['Brand Growth', 'Content Planning'],
         tools: ['Instagram', 'TikTok'],
-        images: Array.from(
-          new Set(
-            ['/4.webp', '/3.webp', creator.duasisi.rightPhoneImg]
-              .filter(Boolean)
-              .map(toOptimizedAsset)
-          )
-        ),
-        link: creator.duasisi.link,
-        linkLabel:
-          lang === 'id'
-            ? `Buka ${creator.duasisi.handle} ↗`
-            : `Open ${creator.duasisi.handle} ↗`,
-      }
-    );
+        fallbacks: ['/4.webp', '/3.webp'],
+      },
+    ];
 
-    for (const id of ['bpc-canvas', 'creative-campaign']) {
-      const p = projects.find((item) => item.id === id);
-      if (!p) continue;
+    for (const entry of creatorEntries) {
+      if (!entry.acc || seenIds.has(entry.key)) continue;
+      seenIds.add(entry.key);
+      const imgs =
+        entry.key === 'duasisi'
+          ? [...entry.fallbacks, entry.acc.rightPhoneImg]
+          : [...entry.fallbacks, entry.acc.centerImg, entry.acc.leftPhoneImg, entry.acc.rightPhoneImg];
       list.push({
-        id: p.id,
+        id: entry.key,
         bucket: 'social',
-        title: p.title,
-        role: p.category,
-        category: p.tag,
-        period: p.period,
-        summary: p.summary,
-        tags: (p.results || []).slice(0, 4),
-        tools: p.tools || [],
-        images: Array.from(
-          new Set([p.image || '/12.webp', ...(p.extraImages || [])].filter(Boolean).map(toOptimizedAsset))
-        ),
-        link: p.link,
-        linkLabel: p.linkLabel,
+        title: entry.acc.name,
+        role: entry.role,
+        category: entry.acc.handle,
+        period: entry.period,
+        summary: entry.acc.centerDesc,
+        tags: [entry.acc.stats, ...entry.extraTags].filter(Boolean),
+        tools: entry.tools,
+        images: Array.from(new Set(imgs.filter(Boolean).map(toOptimizedAsset))),
+        link: entry.acc.link,
+        linkLabel:
+          lang === 'id' ? `Buka ${entry.acc.handle} ↗` : `Open ${entry.acc.handle} ↗`,
       });
     }
 
@@ -307,9 +262,6 @@ export default function ProjectsFolderSection({
     },
     [onOpenImageViewer]
   );
-
-  const isContainImage = (src: string) =>
-    /proj-(netra|surveyku|jti|sales|digivla|yarnup|sosmed|video)|award-|cert-/i.test(src);
 
   return (
     <section
@@ -379,7 +331,8 @@ export default function ProjectsFolderSection({
                   summary: proj.summary,
                   imageSrc: primarySrc,
                   imageCount: proj.images.length,
-                  fit: isContainImage(primarySrc) ? 'contain' : 'cover',
+                  fit: proj.primaryMedia?.fit || (isContainImage(primarySrc) ? 'contain' : 'cover'),
+                  imageMedia: proj.primaryMedia,
                 }}
                 actionLabel={lang === 'id' ? 'Lihat Proyek' : 'View Project'}
                 onOpenImage={() => openProjectImages(proj, 0)}

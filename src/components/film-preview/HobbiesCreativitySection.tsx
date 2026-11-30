@@ -2,7 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { PortfolioData } from '@/lib/portfolio-store';
+import { PortfolioData, type HobbyConstellationItem } from '@/lib/portfolio-store';
+import { resolveMediaSlot } from '@/lib/media-utils';
 import { Language } from '@/lib/translations';
 import type { OpenImageViewerFn } from '@/components/film-preview/GlobalImageViewer';
 import {
@@ -16,136 +17,160 @@ interface HobbiesCreativitySectionProps {
   onOpenImageViewer: OpenImageViewerFn;
 }
 
+const DEFAULT_HOBBY_ITEMS: HobbyConstellationItem[] = [
+  {
+    id: 'hobby-crochet',
+    image: '/images/optimized/work-yarnup-1.webp',
+    title: { id: 'Rajutan & YarnUp!', en: 'Crochet & YarnUp!' },
+    category: 'Creative & Handcrafting',
+    desc: {
+      id: 'Merancang aksesoris rajut handmade dan membangun brand kreatif YarnUp!.',
+      en: 'Crafting handmade crochet accessories and building the YarnUp! creative brand.',
+    },
+    tags: ['creative', 'handcrafting', 'hobbies', 'branding'],
+  },
+  {
+    id: 'hobby-catalog',
+    image: '/images/optimized/work-manikarumi-1.webp',
+    title: { id: 'Fotografi Katalog & Konten', en: 'Catalog & Content Creation' },
+    category: 'Content Creation',
+    desc: {
+      id: 'Memproduksi foto katalog, video pendek, dan visual storytelling kreatif.',
+      en: 'Producing catalog photography, short-form videos, and visual storytelling.',
+    },
+    tags: ['content', 'visual-storytelling', 'creative', 'branding'],
+  },
+  {
+    id: 'hobby-writing',
+    image: '/images/optimized/personal-garden.webp',
+    title: { id: 'Menulis di Medium & Substack', en: 'Writing · Medium & Substack' },
+    category: 'Writing & Storytelling',
+    desc: {
+      id: 'Menulis esai reflektif, catatan perjalanan ide, dan storytelling personal.',
+      en: 'Writing reflective essays, personal notes, and creative storytelling.',
+    },
+    tags: ['writing', 'storytelling', 'creative', 'hobbies'],
+  },
+  {
+    id: 'hobby-youtube',
+    image: '/images/optimized/grad-bouquet.webp',
+    title: { id: 'YouTube & Lifestyle Vlogging', en: 'YouTube & Lifestyle Vlogging' },
+    category: 'Content Creation',
+    desc: {
+      id: 'Mendokumentasikan keseharian dan eksplorasi visual dalam format vlog.',
+      en: 'Documenting daily stories and visual explorations through video vlogs.',
+    },
+    tags: ['content', 'visual-storytelling', 'storytelling', 'hobbies'],
+  },
+  {
+    id: 'hobby-travel',
+    image: '/images/optimized/personal-blazer.webp',
+    title: { id: 'Solo Traveling & Hiking', en: 'Solo Traveling & Hiking' },
+    category: 'Travel & Exploration',
+    desc: {
+      id: 'Menjelajahi alam, hiking, dan mengunjungi tempat-tempat baru.',
+      en: 'Exploring nature trails, hiking, and discovering new places.',
+    },
+    tags: ['travel', 'exploration', 'hobbies', 'visual-storytelling'],
+  },
+  {
+    id: 'hobby-speaking',
+    image: '/images/optimized/org-hmti-podium2.webp',
+    title: { id: 'Public Speaking & Presentasi', en: 'Public Speaking & Presentation' },
+    category: 'Communication',
+    desc: {
+      id: 'Menyampaikan ide bisnis dan presentasi strategis secara persuasif.',
+      en: 'Delivering persuasive business pitches and strategic presentations.',
+    },
+    tags: ['communication', 'presentation', 'storytelling', 'skills'],
+  },
+  {
+    id: 'hobby-teaching',
+    image: '/images/optimized/org-mengajar-mcc.webp',
+    title: { id: 'Teaching & Mentoring', en: 'Teaching & Mentoring' },
+    category: 'Teaching & Mentoring',
+    desc: {
+      id: 'Berbagi pengetahuan dan memfasilitasi sesi belajar bersama komunitas.',
+      en: 'Facilitating knowledge sharing and mentoring sessions with student communities.',
+    },
+    tags: ['teaching', 'mentoring', 'communication', 'community'],
+  },
+  {
+    id: 'hobby-leadership',
+    image: '/images/optimized/org-hmti-team.webp',
+    title: { id: 'Kepemimpinan Organisasi (HMTI)', en: 'Organizational Leadership (HMTI)' },
+    category: 'Leadership & Management',
+    desc: {
+      id: 'Koordinasi lintas divisi dan tata kelola program kerja di HMTI Polinema.',
+      en: 'Cross-division coordination and student governance at HMTI Polinema.',
+    },
+    tags: ['leadership', 'management', 'collaboration', 'community'],
+  },
+  {
+    id: 'hobby-events',
+    image: '/images/optimized/work-manikarumi-main.webp',
+    title: { id: 'Event & Partnership Management', en: 'Event & Partnership Management' },
+    category: 'Leadership & Management',
+    desc: {
+      id: 'Membangun kemitraan dengan 20+ event organizer dan operasional stan.',
+      en: 'Building 20+ event organizer partnerships and managing booth operations.',
+    },
+    tags: ['management', 'leadership', 'communication', 'collaboration'],
+  },
+  {
+    id: 'hobby-analysis',
+    image: '/images/optimized/proj-sales-main.webp',
+    title: { id: 'Analisis Bisnis & Data', en: 'Business & Data Analysis' },
+    category: 'Business & Digital',
+    desc: {
+      id: 'Pemodelan proses bisnis, analisis data, dan rekayasa sistem internal.',
+      en: 'Business process modeling, data analysis, and internal system engineering.',
+    },
+    tags: ['business', 'data', 'technology', 'skills'],
+  },
+  {
+    id: 'hobby-social',
+    image: '/images/optimized/proj-yarnup-main.webp',
+    title: { id: 'Social Media & Content Planning', en: 'Social Media & Content Planning' },
+    category: 'Business & Digital',
+    desc: {
+      id: 'Perencanaan konten, kampanye digital, dan pengelolaan media sosial.',
+      en: 'Content planning, digital campaigns, and creative social media management.',
+    },
+    tags: ['content', 'business', 'communication', 'branding'],
+  },
+];
+
 export default function HobbiesCreativitySection({
   lang,
+  portfolioData,
   onOpenImageViewer,
 }: HobbiesCreativitySectionProps) {
-  const items: ConstellationItem[] = useMemo(
-    () => [
-      {
-        src: '/images/optimized/work-yarnup-1.webp',
-        title: lang === 'id' ? 'Rajutan & YarnUp!' : 'Crochet & YarnUp!',
-        alt: 'Crochet and handmade accessories YarnUp!',
-        category: 'Creative & Handcrafting',
-        description:
-          lang === 'id'
-            ? 'Merancang aksesoris rajut handmade dan membangun brand kreatif YarnUp!.'
-            : 'Crafting handmade crochet accessories and building the YarnUp! creative brand.',
-        tags: ['creative', 'handcrafting', 'hobbies', 'branding'],
-      },
-      {
-        src: '/images/optimized/work-manikarumi-1.webp',
-        title: lang === 'id' ? 'Fotografi Katalog & Konten' : 'Catalog & Content Creation',
-        alt: 'Product photography and content creation',
-        category: 'Content Creation',
-        description:
-          lang === 'id'
-            ? 'Memproduksi foto katalog, video pendek, dan visual storytelling kreatif.'
-            : 'Producing catalog photography, short-form videos, and visual storytelling.',
-        tags: ['content', 'visual-storytelling', 'creative', 'branding'],
-      },
-      {
-        src: '/images/optimized/personal-garden.webp',
-        title: lang === 'id' ? 'Menulis di Medium & Substack' : 'Writing · Medium & Substack',
-        alt: 'Personal writing and storytelling',
-        category: 'Writing & Storytelling',
-        description:
-          lang === 'id'
-            ? 'Menulis esai reflektif, catatan perjalanan ide, dan storytelling personal.'
-            : 'Writing reflective essays, personal notes, and creative storytelling.',
-        tags: ['writing', 'storytelling', 'creative', 'hobbies'],
-      },
-      {
-        src: '/images/optimized/grad-bouquet.webp',
-        title: lang === 'id' ? 'YouTube & Lifestyle Vlogging' : 'YouTube & Lifestyle Vlogging',
-        alt: 'YouTube video creation and vlogging',
-        category: 'Content Creation',
-        description:
-          lang === 'id'
-            ? 'Mendokumentasikan keseharian dan eksplorasi visual dalam format vlog.'
-            : 'Documenting daily stories and visual explorations through video vlogs.',
-        tags: ['content', 'visual-storytelling', 'storytelling', 'hobbies'],
-      },
-      {
-        src: '/images/optimized/personal-blazer.webp',
-        title: lang === 'id' ? 'Solo Traveling & Hiking' : 'Solo Traveling & Hiking',
-        alt: 'Travel and nature exploration',
-        category: 'Travel & Exploration',
-        description:
-          lang === 'id'
-            ? 'Menjelajahi alam, hiking, dan mengunjungi tempat-tempat baru.'
-            : 'Exploring nature trails, hiking, and discovering new places.',
-        tags: ['travel', 'exploration', 'hobbies', 'visual-storytelling'],
-      },
-      {
-        src: '/images/optimized/org-hmti-podium2.webp',
-        title: lang === 'id' ? 'Public Speaking & Presentasi' : 'Public Speaking & Presentation',
-        alt: 'Public speaking and pitching presentation',
-        category: 'Communication',
-        description:
-          lang === 'id'
-            ? 'Menyampaikan ide bisnis dan presentasi strategis secara persuasif.'
-            : 'Delivering persuasive business pitches and strategic presentations.',
-        tags: ['communication', 'presentation', 'storytelling', 'skills'],
-      },
-      {
-        src: '/images/optimized/org-mengajar-mcc.webp',
-        title: lang === 'id' ? 'Teaching & Mentoring' : 'Teaching & Mentoring',
-        alt: 'Teaching and community mentoring',
-        category: 'Teaching & Mentoring',
-        description:
-          lang === 'id'
-            ? 'Berbagi pengetahuan dan memfasilitasi sesi belajar bersama komunitas.'
-            : 'Facilitating knowledge sharing and mentoring sessions with student communities.',
-        tags: ['teaching', 'mentoring', 'communication', 'community'],
-      },
-      {
-        src: '/images/optimized/org-hmti-team.webp',
-        title: lang === 'id' ? 'Kepemimpinan Organisasi (HMTI)' : 'Organizational Leadership (HMTI)',
-        alt: 'Organizational leadership in HMTI Polinema',
-        category: 'Leadership & Management',
-        description:
-          lang === 'id'
-            ? 'Koordinasi lintas divisi dan tata kelola program kerja di HMTI Polinema.'
-            : 'Cross-division coordination and student governance at HMTI Polinema.',
-        tags: ['leadership', 'management', 'collaboration', 'community'],
-      },
-      {
-        src: '/images/optimized/work-manikarumi-main.webp',
-        title: lang === 'id' ? 'Event & Partnership Management' : 'Event & Partnership Management',
-        alt: 'Event and partnership management at Manikarumi.id',
-        category: 'Leadership & Management',
-        description:
-          lang === 'id'
-            ? 'Membangun kemitraan dengan 20+ event organizer dan operasional stan.'
-            : 'Building 20+ event organizer partnerships and managing booth operations.',
-        tags: ['management', 'leadership', 'communication', 'collaboration'],
-      },
-      {
-        src: '/images/optimized/proj-sales-main.webp',
-        title: lang === 'id' ? 'Analisis Bisnis & Data' : 'Business & Data Analysis',
-        alt: 'Business analysis and data systems',
-        category: 'Business & Digital',
-        description:
-          lang === 'id'
-            ? 'Pemodelan proses bisnis, analisis data, dan rekayasa sistem internal.'
-            : 'Business process modeling, data analysis, and internal system engineering.',
-        tags: ['business', 'data', 'technology', 'skills'],
-      },
-      {
-        src: '/images/optimized/proj-yarnup-main.webp',
-        title: lang === 'id' ? 'Social Media & Content Planning' : 'Social Media & Content Planning',
-        alt: 'Social media management and content planning',
-        category: 'Business & Digital',
-        description:
-          lang === 'id'
-            ? 'Perencanaan konten, kampanye digital, dan pengelolaan media sosial.'
-            : 'Content planning, digital campaigns, and creative social media management.',
-        tags: ['content', 'business', 'communication', 'branding'],
-      },
-    ],
-    [lang]
-  );
+  const hobbiesConfig = portfolioData.hobbies;
+  const items: ConstellationItem[] = useMemo(() => {
+    const source =
+      hobbiesConfig?.items && hobbiesConfig.items.length > 0
+        ? hobbiesConfig.items
+        : DEFAULT_HOBBY_ITEMS;
+
+    return [...source]
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+      .map((item) => {
+        const media = resolveMediaSlot(item.media || item.image, {
+          alt: item.title[lang] || item.title.en || item.title.id,
+          fit: 'cover',
+        });
+        return {
+          src: media.url,
+          title: item.title[lang] || item.title.en || item.title.id,
+          alt: media.alt || item.title[lang] || item.title.en,
+          category: item.category,
+          description: item.desc[lang] || item.desc.en || item.desc.id,
+          tags: item.tags || [],
+          media,
+        };
+      });
+  }, [hobbiesConfig?.items, lang]);
 
   return (
     <section
@@ -161,15 +186,20 @@ export default function HobbiesCreativitySection({
           className="max-w-3xl mx-auto text-center mb-6 sm:mb-7"
         >
           <h2 className="font-serif text-3xl sm:text-5xl text-[#F8F5EF] leading-[1.06] mb-1.5">
-            BEYOND <span className="editorial-italic text-[#F2D5DC]">THE WORK</span>
+            {hobbiesConfig?.kicker || (
+              <>
+                BEYOND <span className="editorial-italic text-[#F2D5DC]">THE WORK</span>
+              </>
+            )}
           </h2>
           <p className="font-serif italic text-lg sm:text-xl text-[#F2D5DC] mb-2">
-            A constellation of my interests, skills, and everything in between.
+            {hobbiesConfig?.subtitle || 'A constellation of my interests, skills, and everything in between.'}
           </p>
           <p className="text-xs sm:text-sm text-[#F8F5EF]/85 leading-relaxed">
-            {lang === 'id'
-              ? 'Kemampuan dan ketertarikan saya tidak hanya terbentuk dari pekerjaan formal, tetapi juga dari hal-hal yang saya eksplorasi, pelajari, dan kerjakan di luar pekerjaan. Arahkan kursor atau ketuk salah satu bintang untuk melihat hubungan di antaranya.'
-              : 'My strengths and interests are shaped not only by formal work, but also by what I explore, learn, and create beyond it. Hover or tap any star to see how they connect.'}
+            {hobbiesConfig?.intro?.[lang] ||
+              (lang === 'id'
+                ? 'Kemampuan dan ketertarikan saya tidak hanya terbentuk dari pekerjaan formal, tetapi juga dari hal-hal yang saya eksplorasi, pelajari, dan kerjakan di luar pekerjaan. Arahkan kursor atau ketuk salah satu bintang untuk melihat hubungan di antaranya.'
+                : 'My strengths and interests are shaped not only by formal work, but also by what I explore, learn, and create beyond it. Hover or tap any star to see how they connect.')}
           </p>
         </motion.div>
 

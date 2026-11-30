@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CertificationItem } from '@/lib/portfolio-store';
 import { Language } from '@/lib/translations';
+import { getMediaImgStyle, resolveMediaSlot } from '@/lib/media-utils';
 import { toOptimizedAsset } from '@/components/film-preview/asset-utils';
 import type { OpenImageViewerFn } from '@/components/film-preview/GlobalImageViewer';
 
@@ -12,6 +13,7 @@ interface OtherCertificatesModalProps {
   onClose: () => void;
   lang: Language;
   certificates: CertificationItem[];
+  kicker?: string;
   onOpenImageViewer?: OpenImageViewerFn;
 }
 
@@ -27,6 +29,7 @@ export default function OtherCertificatesModal({
   onClose,
   lang,
   certificates,
+  kicker,
   onOpenImageViewer,
 }: OtherCertificatesModalProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -79,7 +82,7 @@ export default function OtherCertificatesModal({
             <div className="flex items-center justify-between gap-4 pb-3 mb-4 border-b border-white/15">
               <div>
                 <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F2D5DC] mb-0.5">
-                  RevoU &amp; MySkill
+                  {kicker || 'RevoU & MySkill'}
                 </p>
                 <h3 className="font-serif text-xl sm:text-2xl text-[#F8F5EF] leading-tight">
                   {lang === 'id' ? 'Sertifikat Lainnya' : 'Other Certificates'}
@@ -100,7 +103,11 @@ export default function OtherCertificatesModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
               {certificates.map((cert, idx) => {
                 const optimizedSrc = toOptimizedAsset(cert.image);
-                const isAuthentic = hasAuthenticCertImage(optimizedSrc);
+                const mediaSlot = resolveMediaSlot(
+                  cert.media ? { ...cert.media, url: toOptimizedAsset(cert.media.url) || optimizedSrc } : optimizedSrc,
+                  { alt: cert.title, fit: 'contain' }
+                );
+                const isAuthentic = hasAuthenticCertImage(mediaSlot.url);
 
                 return (
                   <div
@@ -111,14 +118,15 @@ export default function OtherCertificatesModal({
                     {isAuthentic ? (
                       <button
                         type="button"
-                        onClick={() => onOpenImageViewer?.(cert.title, [optimizedSrc])}
+                        onClick={() => onOpenImageViewer?.(cert.title, [mediaSlot.url])}
                         aria-label={`Enlarge ${cert.title}`}
                         className="group relative w-full sm:w-[54%] aspect-[16/10] shrink-0 overflow-hidden rounded-lg border border-white/20 bg-[#171E16] p-1.5 flex items-center justify-center cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2D5DC]"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={optimizedSrc}
-                          alt={cert.title}
+                          src={mediaSlot.url}
+                          alt={mediaSlot.alt || cert.title}
+                          style={getMediaImgStyle(mediaSlot)}
                           loading="lazy"
                           decoding="async"
                           className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { getMediaImgStyle, type MediaSlot } from '@/lib/media-utils';
 
 export interface ProjectCardData {
   id: string;
@@ -13,6 +14,7 @@ export interface ProjectCardData {
   imageSrc: string;
   imageCount?: number;
   fit?: 'contain' | 'cover';
+  imageMedia?: MediaSlot;
 }
 
 interface ProjectCardProps {
@@ -52,7 +54,8 @@ export function ProjectCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={project.imageSrc}
-          alt={project.title}
+          alt={project.imageMedia?.alt || project.title}
+          style={project.imageMedia ? getMediaImgStyle(project.imageMedia) : undefined}
           loading="lazy"
           decoding="async"
           className={cn(

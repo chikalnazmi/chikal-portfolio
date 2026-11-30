@@ -20,31 +20,38 @@ function getPrintFit(src: string): 'contain' | 'cover' {
   return /(?:cert|feed|story|desk)/i.test(src) ? 'contain' : 'cover';
 }
 
-function buildSpreadPrints(photos: string[], title: string): JournalPrint[] {
+function buildSpreadPrints(
+  photos: string[],
+  title: string,
+  mediaSlots?: Array<{ fit?: 'cover' | 'contain'; alt?: string }>
+): JournalPrint[] {
   const safe = photos.length > 0 ? photos : ['/11.webp'];
   const p0 = safe[0];
   const p1 = safe[1] ?? safe[0];
   const p2 = safe[2] ?? safe[0];
+  const fit0 = mediaSlots?.[0]?.fit || getPrintFit(p0);
+  const fit1 = mediaSlots?.[1]?.fit || getPrintFit(p1);
+  const fit2 = mediaSlots?.[2]?.fit || getPrintFit(p2);
 
   if (safe.length === 1) {
     return [
-      { x: 0.04, y: 0.08, w: 0.42, aspect: 4 / 3, rot: -1, photo: p0, alt: `${title} 1`, fit: getPrintFit(p0) },
+      { x: 0.04, y: 0.08, w: 0.42, aspect: 4 / 3, rot: -1, photo: p0, alt: mediaSlots?.[0]?.alt || `${title} 1`, fit: fit0 },
     ];
   }
 
   if (safe.length === 2) {
     return [
-      { x: 0.045, y: 0.07, w: 0.4, aspect: 4 / 3, rot: -1.5, photo: p0, alt: `${title} 1`, fit: getPrintFit(p0) },
-      { x: 0.06, y: 0.51, w: 0.37, aspect: 16 / 10, rot: 1.2, photo: p1, alt: `${title} 2`, fit: getPrintFit(p1) },
+      { x: 0.045, y: 0.07, w: 0.4, aspect: 4 / 3, rot: -1.5, photo: p0, alt: mediaSlots?.[0]?.alt || `${title} 1`, fit: fit0 },
+      { x: 0.06, y: 0.51, w: 0.37, aspect: 16 / 10, rot: 1.2, photo: p1, alt: mediaSlots?.[1]?.alt || `${title} 2`, fit: fit1 },
     ];
   }
 
   return [
     // Left page: main wide documentation photo + secondary photo underneath
-    { x: 0.04, y: 0.065, w: 0.41, aspect: 4 / 3, rot: -1.2, photo: p0, alt: `${title} 1`, fit: getPrintFit(p0) },
-    { x: 0.055, y: 0.54, w: 0.38, aspect: 16 / 10, rot: 1.4, photo: p1, alt: `${title} 2`, fit: getPrintFit(p1) },
+    { x: 0.04, y: 0.065, w: 0.41, aspect: 4 / 3, rot: -1.2, photo: p0, alt: mediaSlots?.[0]?.alt || `${title} 1`, fit: fit0 },
+    { x: 0.055, y: 0.54, w: 0.38, aspect: 16 / 10, rot: 1.4, photo: p1, alt: mediaSlots?.[1]?.alt || `${title} 2`, fit: fit1 },
     // Right page upper area: 3rd documentation photo above the printed editorial notes
-    { x: 0.54, y: 0.065, w: 0.4, aspect: 16 / 10, rot: 1.1, photo: p2, alt: `${title} 3`, fit: getPrintFit(p2) },
+    { x: 0.54, y: 0.065, w: 0.4, aspect: 16 / 10, rot: 1.1, photo: p2, alt: mediaSlots?.[2]?.alt || `${title} 3`, fit: fit2 },
   ];
 }
 
@@ -66,24 +73,26 @@ export default function OrganizationalExperienceSection({
 
   const orgSpreads: JournalSpread[] = useMemo(
     () =>
-      organizations.map((org, idx) => {
-        const photos = Array.from(
-          new Set((org.images || []).filter(Boolean).map(toOptimizedAsset))
-        );
+      [...organizations]
+        .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+        .map((org, idx) => {
+          const photos = Array.from(
+            new Set((org.images || []).filter(Boolean).map(toOptimizedAsset))
+          );
 
-        return {
-          id: org.id || `org-${idx}`,
-          title: org.institution,
-          meta: `${org.role} · ${org.period}`,
-          image: photos[0] || '/11.webp',
-          prints: buildSpreadPrints(photos, `${org.role} — ${org.institution}`),
-          notes: [],
-          editorialBlock: {
-            title: org.role,
-            subtitle: org.institution,
-          },
-        };
-      }),
+          return {
+            id: org.id || `org-${idx}`,
+            title: org.institution,
+            meta: `${org.role} · ${org.period}`,
+            image: photos[0] || '/11.webp',
+            prints: buildSpreadPrints(photos, `${org.role} — ${org.institution}`, org.mediaSlots),
+            notes: [],
+            editorialBlock: {
+              title: org.role,
+              subtitle: org.institution,
+            },
+          };
+        }),
     [organizations]
   );
 

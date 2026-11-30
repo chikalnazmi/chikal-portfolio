@@ -2,10 +2,13 @@
 
 import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import type { PortfolioData } from '@/lib/portfolio-store';
+import { getMediaImgStyle, resolveMediaSlot } from '@/lib/media-utils';
 import { Language } from '@/lib/translations';
 
 interface EditorialParallaxTransitionProps {
   lang: Language;
+  portfolioData?: PortfolioData;
 }
 
 const ARCHIVAL_PHOTOS = [
@@ -29,9 +32,22 @@ const ARCHIVAL_PHOTOS = [
 
 export default function EditorialParallaxTransition({
   lang,
+  portfolioData,
 }: EditorialParallaxTransitionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const transitionData = portfolioData?.editorialTransition;
+  const photos = [0, 1, 2, 3].map((idx) => {
+    const custom = transitionData?.photos?.[idx];
+    const fallback = ARCHIVAL_PHOTOS[idx];
+    return resolveMediaSlot(custom?.media || custom?.src || fallback.src, {
+      alt: custom?.alt || fallback.alt,
+      fit: 'cover',
+    });
+  });
+  const kickerText = transitionData?.kicker || 'CHAPTER 02 — WHERE CURIOSITY TOOK ME';
+  const customTitle = transitionData?.title?.[lang];
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -78,8 +94,9 @@ export default function EditorialParallaxTransition({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={ARCHIVAL_PHOTOS[0].src}
-                alt={ARCHIVAL_PHOTOS[0].alt}
+                src={photos[0].url}
+                alt={photos[0].alt || ARCHIVAL_PHOTOS[0].alt}
+                style={getMediaImgStyle(photos[0])}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -96,8 +113,9 @@ export default function EditorialParallaxTransition({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={ARCHIVAL_PHOTOS[2].src}
-                alt={ARCHIVAL_PHOTOS[2].alt}
+                src={photos[2].url}
+                alt={photos[2].alt || ARCHIVAL_PHOTOS[2].alt}
+                style={getMediaImgStyle(photos[2])}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -115,10 +133,12 @@ export default function EditorialParallaxTransition({
             className="col-span-4 text-center px-2 z-10"
           >
             <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#F2D5DC] mb-3">
-              CHAPTER 02 — WHERE CURIOSITY TOOK ME
+              {kickerText}
             </p>
             <h2 className="font-serif text-3xl lg:text-5xl text-[#F8F5EF] leading-[1.1]">
-              {lang === 'id' ? (
+              {customTitle ? (
+                customTitle
+              ) : lang === 'id' ? (
                 <>
                   Dari Diri Menuju{' '}
                   <span className="editorial-italic text-[#F2D5DC]">Perjalanan</span>
@@ -145,8 +165,9 @@ export default function EditorialParallaxTransition({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={ARCHIVAL_PHOTOS[1].src}
-                alt={ARCHIVAL_PHOTOS[1].alt}
+                src={photos[1].url}
+                alt={photos[1].alt || ARCHIVAL_PHOTOS[1].alt}
+                style={getMediaImgStyle(photos[1])}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -163,8 +184,9 @@ export default function EditorialParallaxTransition({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={ARCHIVAL_PHOTOS[3].src}
-                alt={ARCHIVAL_PHOTOS[3].alt}
+                src={photos[3].url}
+                alt={photos[3].alt || ARCHIVAL_PHOTOS[3].alt}
+                style={getMediaImgStyle(photos[3])}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -186,8 +208,9 @@ export default function EditorialParallaxTransition({
             <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-white/20 bg-[#293326]/40 shadow-[0_14px_30px_rgba(12,16,12,0.30)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={ARCHIVAL_PHOTOS[0].src}
-                alt={ARCHIVAL_PHOTOS[0].alt}
+                src={photos[0].url}
+                alt={photos[0].alt || ARCHIVAL_PHOTOS[0].alt}
+                style={getMediaImgStyle(photos[0])}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -196,8 +219,9 @@ export default function EditorialParallaxTransition({
             <figure className="aspect-[4/3] rounded-xl overflow-hidden border border-white/20 bg-[#293326]/40 shadow-[0_14px_30px_rgba(12,16,12,0.30)] translate-y-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={ARCHIVAL_PHOTOS[1].src}
-                alt={ARCHIVAL_PHOTOS[1].alt}
+                src={photos[1].url}
+                alt={photos[1].alt || ARCHIVAL_PHOTOS[1].alt}
+                style={getMediaImgStyle(photos[1])}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -210,10 +234,12 @@ export default function EditorialParallaxTransition({
             className="text-center px-2 pt-2"
           >
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#F2D5DC] mb-2">
-              CHAPTER 02 — WHERE CURIOSITY TOOK ME
+              {kickerText}
             </p>
             <h2 className="font-serif text-3xl text-[#F8F5EF] leading-tight">
-              {lang === 'id' ? (
+              {customTitle ? (
+                customTitle
+              ) : lang === 'id' ? (
                 <>
                   Dari Diri Menuju{' '}
                   <span className="editorial-italic text-[#F2D5DC]">Perjalanan</span>
